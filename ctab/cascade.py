@@ -57,3 +57,41 @@ class HybridLLMCascade:
         elif decision["decision"] == "abstain":
             return None
         return decision["candidate"]
+
+
+class InvariantStageCascade:
+    """
+    Window-size-invariant Stage-3 / Stage-8 cascade gate.
+    Uses calib-fitted (theta_3, theta_8) and strictly forbids n_events, raw node count,
+    or raw edge count in escalation gating.
+    """
+    def __init__(self, theta_3=0.10, theta_8=0.45):
+        self.theta_3 = float(theta_3)
+        self.theta_8 = float(theta_8)
+
+    @classmethod
+    def fit_on_calib(cls, calib_records, target_benign_fer=0.05, min_malicious_recall=0.75):
+        from .risk import fit_stage3_stage8_thresholds
+        fitted = fit_stage3_stage8_thresholds(
+            calib_records,
+            target_benign_fer=target_benign_fer,
+            min_malicious_recall=min_malicious_recall,
+        )
+        inst = cls(theta_3=fitted["theta_3"], theta_8=fitted["theta_8"])
+        inst.fit_summary_ = fitted
+        return inst
+
+    def decide_window(self, window_signals: dict) -> dict:
+        from .risk import gate_stage8_escalation
+        s8 = gate_stage8_escalation(window_signals, theta_8=self.theta_8)
+        f = s8["features"]
+        stage3_uncertain = (f["max_top1_conf"] >= 0.55 and f["mean_top2_margin"] < self.theta_3)
+        escalate = bool(s8["escalate"] or stage3_uncertain)
+        return {
+            "escalate": escalate,
+            "stage8_score": s8["stage8_score"],
+            "stage3_uncertain": stage3_uncertain,
+            "theta_3": self.theta_3,
+            "theta_8": self.theta_8,
+            "features": f,
+        }

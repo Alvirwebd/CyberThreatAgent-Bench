@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Table T1: Per-Corpus Real Multi-Step Incident Corpus Datasheet (Zero Synthetic Composition).} Windows are segmented strictly by \texttt{(host, user, timestamp)} and partitioned into campaign-disjoint \texttt{calib} and \texttt{eval} splits.}
+\label{tab:corpus_t1}
+\begin{tabular}{llrrrrrrrrl}
+\toprule
+\textbf{Source Corpus} & \textbf{License} & \textbf{Camp.} & \textbf{Hosts} & \textbf{Events} & \textbf{Tier-A ($\ge$3)} & \textbf{Tier-A (2)} & \textbf{Tier-B (1)} & \textbf{Tier-C (0)} & \textbf{Med [IQR]} & \textbf{Calib/Eval} \\
+\midrule
+OTRF-Security-Datasets & MIT & 72 & 16 & 4,888 & 63 & 2 & 83 & 0 & 35 [35, 35] & 42 / 106 \\
+Splunk-Attack-Data & Apache-2.0 & 99 & 111 & 8,627 & 25 & 65 & 317 & 160 & 6 [2, 35] & 106 / 461 \\
+\midrule
+\textbf{Total} & MIT / Apache-2.0 & \textbf{171} & \textbf{126} & \textbf{13,515} & \textbf{88} & \textbf{67} & \textbf{400} & \textbf{160} & 12 [3, 35] & 148 / 567 \\
+\bottomrule
+\end{tabular}
+\end{table*}

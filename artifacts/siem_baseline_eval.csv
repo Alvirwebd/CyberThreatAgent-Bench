@@ -1,0 +1,3 @@
+Subset,Rule_Engine,N_Total,N_Malicious,N_Benign,Malicious_Recall,Technique_F1,Benign_FP,Benign_FER,Benign_FER_CI95
+HeldOut_Eval_120_120,SigmaHQ YAML Rule Matcher (2375 rules),240,120,120,0.8083,0.0647,107,0.8917,"[0.8234, 0.9356]"
+Full_715_Corpus,SigmaHQ YAML Rule Matcher (2375 rules),715,555,160,0.7081,0.0353,144,0.9,"[0.8437, 0.9375]"

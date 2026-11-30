@@ -80,6 +80,12 @@ class MitigationEngine:
 
         # All valid mitigations — strictly M1xxx only (filter out deprecated T1xxx course-of-action objects)
         self.valid_mitigations = {mid for mid in self.mit_id_by_stix.values() if mid.startswith("M")}
+        # Deterministic lowercase name -> M1xxx lookup for explicit MITRE mitigation names only
+        self.mit_id_by_name = {
+            str(name).strip().lower(): mid
+            for mid, name in self.mit_name_by_id.items()
+            if mid.startswith("M") and name
+        }
 
     def gold_mitigation_ids(self, attack_id):
         """Return ONLY authentic MITRE ATT&CK STIX M1xxx mitigation IDs (zero PLAYBOOK padding)."""
@@ -168,6 +174,26 @@ class MitigationEngine:
                 if m not in pred_mits:
                     pred_mits.append(m)
         return self.compute_mitigation_ndcg_from_ids(pred_mits, gold_techniques, k=k)
+
+    def canonicalize_mitigation(self, raw_item: str):
+        """
+        Deterministically map an explicit M1xxx ID or exact MITRE STIX mitigation name
+        to its canonical M1xxx ID (zero coarse playbook inflation). Returns None if unmatched.
+        """
+        s = str(raw_item or "").strip()
+        if not s:
+            return None
+        su = s.upper()
+        if su in self.valid_mitigations:
+            return su
+        sl = s.lower()
+        if sl in self.mit_id_by_name:
+            return self.mit_id_by_name[sl]
+        # Exact substring match ONLY if a full official STIX mitigation name appears verbatim
+        for name_l, mid in self.mit_id_by_name.items():
+            if len(name_l) >= 8 and name_l in sl:
+                return mid
+        return None
 
 _DEFAULT_ENGINE = None
 

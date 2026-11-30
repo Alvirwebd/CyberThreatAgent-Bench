@@ -1,0 +1,53 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Table T3: Cross-Domain Generalization Across Sigma, MITRE TRAM, OTRF, and Splunk Real Telemetry.} Open-vocabulary chance is $1/248 = 0.40\%$; closed-support chance is $1/|K|$. Real telemetry 95\% CIs use campaign-clustered bootstrap ($B=2{,}000$).}
+\label{tab:domain_shift_t3}
+\begin{tabular}{llrrccrl}
+\toprule
+\textbf{Domain / Corpus} & \textbf{Mapper} & \textbf{$N$} & \textbf{$|K|$} & \textbf{Closed Floor} & \textbf{Metric} & \textbf{Score [95\% CI]} & \textbf{Lift} \\
+\midrule
+Sigma Held-Out (5-Seed) & ZeroShotMapper & 2,530 & 248 & 0.40\% & Top1\_Exact & 0.2465 [0.188, 0.305] & 61.1x \\
+Sigma Held-Out (5-Seed) & BM25Mapper & 2,530 & 248 & 0.40\% & Top1\_Exact & 0.1861 [0.126, 0.246] & 46.1x \\
+Sigma Held-Out (5-Seed) & DenseRetrieverMapper & 2,530 & 248 & 0.40\% & Top1\_Exact & 0.2249 [0.188, 0.262] & 55.8x \\
+Sigma Held-Out (5-Seed) & HierarchicalMapper & 2,530 & 248 & 0.40\% & Top1\_Exact & 0.3890 [0.301, 0.477] & 96.5x \\
+Sigma Held-Out (5-Seed) & SecBERTHybridMapper & 2,530 & 248 & 0.40\% & Top1\_Exact & 0.1621 [0.129, 0.195] & 40.2x \\
+\midrule
+TRAM Analyst (n=163) & HierarchicalMapper & 163 & 50 & 2.00\% & Top1\_Exact & 0.1350 & 6.8x \\
+TRAM Analyst (n=163) & SecBERTHybridMapper & 163 & 50 & 2.00\% & Top1\_Exact & 0.0307 & 1.5x \\
+TRAM Analyst (n=163) & ZeroShotMapper & 163 & 50 & 2.00\% & Top1\_Exact & 0.0859 & 4.3x \\
+TRAM Analyst (n=163) & BM25Mapper & 163 & 50 & 2.00\% & Top1\_Exact & 0.0307 & 1.5x \\
+TRAM Analyst (n=163) & DenseRetrieverMapper & 163 & 50 & 2.00\% & Top1\_Exact & 0.0675 & 3.4x \\
+\midrule
+TRAM Bootstrap (N=1,500) & HierarchicalMapper & 1,500 & 50 & 2.00\% & Top1\_Exact & 0.1953 & 9.8x \\
+TRAM Bootstrap (N=1,500) & SecBERTHybridMapper & 1,500 & 50 & 2.00\% & Top1\_Exact & 0.0893 & 4.5x \\
+TRAM Bootstrap (N=1,500) & ZeroShotMapper & 1,500 & 50 & 2.00\% & Top1\_Exact & 0.1813 & 9.1x \\
+TRAM Bootstrap (N=1,500) & BM25Mapper & 1,500 & 50 & 2.00\% & Top1\_Exact & 0.1487 & 7.4x \\
+TRAM Bootstrap (N=1,500) & DenseRetrieverMapper & 1,500 & 50 & 2.00\% & Top1\_Exact & 0.3033 & 15.2x \\
+\midrule
+OTRF Tier-B (Single-Tech) & ZeroShotMapper & 83 & 33 & 3.03\% & Top1\_AnyTag & 0.0602 [0.012, 0.122] & 2.0x \\
+OTRF Tier-B (Single-Tech) & BM25Mapper & 83 & 33 & 3.03\% & Top1\_AnyTag & 0.0602 [0.012, 0.122] & 2.0x \\
+OTRF Tier-B (Single-Tech) & DenseRetrieverMapper & 83 & 33 & 3.03\% & Top1\_AnyTag & 0.0000 [0.000, 0.000] & 0.0x \\
+OTRF Tier-B (Single-Tech) & HierarchicalMapper & 83 & 33 & 3.03\% & Top1\_AnyTag & 0.0723 [0.012, 0.143] & 2.4x \\
+OTRF Tier-B (Single-Tech) & SecBERTHybridMapper & 83 & 33 & 3.03\% & Top1\_AnyTag & 0.0120 [0.000, 0.038] & 0.4x \\
+\midrule
+Splunk Tier-B (Single-Tech) & ZeroShotMapper & 317 & 108 & 0.93\% & Top1\_AnyTag & 0.0505 [0.017, 0.115] & 5.5x \\
+Splunk Tier-B (Single-Tech) & BM25Mapper & 317 & 108 & 0.93\% & Top1\_AnyTag & 0.0189 [0.004, 0.046] & 2.0x \\
+Splunk Tier-B (Single-Tech) & DenseRetrieverMapper & 317 & 108 & 0.93\% & Top1\_AnyTag & 0.0063 [0.000, 0.019] & 0.7x \\
+Splunk Tier-B (Single-Tech) & HierarchicalMapper & 317 & 108 & 0.93\% & Top1\_AnyTag & 0.0599 [0.021, 0.135] & 6.5x \\
+Splunk Tier-B (Single-Tech) & SecBERTHybridMapper & 317 & 108 & 0.93\% & Top1\_AnyTag & 0.0189 [0.000, 0.056] & 2.0x \\
+\midrule
+OTRF Tier-A (Multi-Tech) & ZeroShotMapper & 65 & 27 & 3.70\% & Recall@3 & 0.0567 [0.018, 0.090] & 1.5x \\
+OTRF Tier-A (Multi-Tech) & BM25Mapper & 65 & 27 & 3.70\% & Recall@3 & 0.0258 [0.011, 0.048] & 0.7x \\
+OTRF Tier-A (Multi-Tech) & DenseRetrieverMapper & 65 & 27 & 3.70\% & Recall@3 & 0.0015 [0.000, 0.006] & 0.0x \\
+OTRF Tier-A (Multi-Tech) & HierarchicalMapper & 65 & 27 & 3.70\% & Recall@3 & 0.0734 [0.028, 0.105] & 2.0x \\
+OTRF Tier-A (Multi-Tech) & SecBERTHybridMapper & 65 & 27 & 3.70\% & Recall@3 & 0.0143 [0.003, 0.033] & 0.4x \\
+\midrule
+Splunk Tier-A (Multi-Tech) & ZeroShotMapper & 75 & 58 & 1.72\% & Recall@3 & 0.1722 [0.030, 0.238] & 10.0x \\
+Splunk Tier-A (Multi-Tech) & BM25Mapper & 75 & 58 & 1.72\% & Recall@3 & 0.1089 [0.028, 0.165] & 6.3x \\
+Splunk Tier-A (Multi-Tech) & DenseRetrieverMapper & 75 & 58 & 1.72\% & Recall@3 & 0.1433 [0.017, 0.242] & 8.3x \\
+Splunk Tier-A (Multi-Tech) & HierarchicalMapper & 75 & 58 & 1.72\% & Recall@3 & 0.1789 [0.068, 0.238] & 10.4x \\
+Splunk Tier-A (Multi-Tech) & SecBERTHybridMapper & 75 & 58 & 1.72\% & Recall@3 & 0.1233 [0.036, 0.188] & 7.2x \\
+\bottomrule
+\end{tabular}
+\end{table*}
