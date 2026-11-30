@@ -1,0 +1,5 @@
+- Local ATT&CK mappers fall from 38.9% on Sigma rules to 6.0-7.2% on real telemetry
+- Unconstrained LLM agents falsely escalate 79.2-91.7% of benign host windows
+- Bounded routing cuts benign false escalations 5.1x-5.6x at about 510 tokens/window
+- Attack-graph edges amplify mapping errors; STIX mitigation ranking buffers them
+- Routing does not beat standalone accuracy (p = 0.43); its value is cost and fatigue

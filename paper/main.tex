@@ -1,0 +1,354 @@
+%% Escalate or Decide: Measuring Where Local ATT\&CK Mapping Fails on Real
+%% Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing
+%% Buys an Analyst.
+%% Submission manuscript for Computers & Security (Elsevier), elsarticle.
+%% All quantitative claims are generated from, and verified against, the
+%% canonical CSVs under ../artifacts/ by scripts/verify_paper_build.py.
+%% Tables are included with \input so prose and tables cannot drift.
+\documentclass[review]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\journal{Computers \& Security}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Escalate or Decide: Measuring Where Local ATT\&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing Buys an Analyst}
+
+\author{Alvir Shahriar}
+
+\begin{abstract}
+\textbf{Context:} Automated mapping of security telemetry to MITRE ATT\&CK techniques is usually validated on detection-rule text and analyst-written threat reports. Production triage operates on raw endpoint runtime telemetry, a different input distribution.
+\textbf{Objective:} We measure where local ATT\&CK mapping fails across that distribution shift, how mapping errors propagate through a four-stage triage pipeline, and what bounded routing to large language models (LLMs) buys an analyst in false escalations and cost.
+\textbf{Method:} We build a corpus of 715 real incident windows (13,515 events) from OTRF and Splunk adversary-emulation captures, audit it with three leakage probes, and run 1,600 architecture $\times$ backbone evaluations against a 2,375-rule open-source SIEM baseline.
+\textbf{Results:} Local mapping accuracy collapses from 38.9\% Top-1 on held-out Sigma rules to 7.2\% (OTRF) and 6.0\% (Splunk) on single-technique runtime windows (C1). Attack-graph reconstruction amplifies Stage-3 errors ($\eta_{3\to7}=1.15$) while strict STIX mitigation ranking buffers them ($\eta_{3\to9}=0.76$) (C2). Routing does not improve single-alert accuracy ($p=0.43$), but bounded routing cuts benign false escalations by 5.1x--5.6x, from 89.2\% (SIEM) and 79.2\%--91.7\% (unconstrained agents) to 15.8\%--17.5\%, at about 510 tokens per window (C3).
+\textbf{Conclusions:} On real telemetry, the binding constraint is escalation discipline, not mapping accuracy. Bounded, calibration-fitted gates deliver that discipline at local-CPU cost for most windows.
+\end{abstract}
+
+\input{highlights.tex}
+
+\begin{keyword}
+MITRE ATT\&CK \sep alert triage \sep security operations center \sep large language models \sep model routing \sep false escalation \sep benchmark evaluation
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+A security operations center (SOC) analyst does not read detection rules. The analyst reads host telemetry: process creations, command lines, registry writes, network connections, and authentication events, most of them benign. Qualitative studies of SOC practice report that analysts perceive the large majority of alarms raised by their tooling as false positives, that alarm validation is tedious enough to produce burnout and desensitization, and that most false alarms are benign triggers --- true detections of legitimate behavior in the organization's environment \cite{alahmadi2022falsepositives}. Any automation placed in front of the analyst is therefore judged, in practice, by two quantities: how many benign sessions it pages the analyst with, and how many real attacks it lets through.
+
+Automated mapping to the MITRE ATT\&CK framework \cite{strom2018attack,mitre2024attackstix} is a standard component of such automation. A mapper reads an alert, a rule, or a report paragraph and predicts the ATT\&CK technique it evidences. The published evidence for mapper accuracy comes almost entirely from two input distributions: detection-rule text, principally the SigmaHQ rule corpus \cite{sigmahq2024sigma}, and analyst-written cyber threat intelligence (CTI) prose, principally the TRAM corpus maintained by the Center for Threat-Informed Defense \cite{ctid2023tram}. Systems in this line include ontology- and retrieval-based extractors such as TTPDrill \cite{husari2017ttpdrill}, multi-label classifiers such as rcATT \cite{legoy2020rcatt}, and domain-adapted language models such as SecureBERT \cite{aghaei2022securebert} and CySecBERT \cite{bayer2024cysecbert}. Rule text and CTI prose share a property that raw telemetry does not: a human author has already decided that the content is security-relevant and has written it in vocabulary close to the ATT\&CK taxonomy itself. A mapper that scores well on these inputs has learned, at least in part, to read the author's summary of an attack rather than the attack.
+
+This paper measures what happens when the same mappers are fed the third distribution: raw endpoint runtime telemetry from adversary-emulation ranges, windowed into incidents, with no author summary. The gap is large. The strongest local mapper in our study reaches 38.9\% Top-1 exact accuracy on held-out Sigma rules and 6.0\%--7.2\% on single-technique runtime windows, close to the closed-support chance floors of the respective label sets. This is not an argument that the mappers are badly built. It is a measurement of how much of their benchmark performance is carried by the input representation, and it sets the operating conditions for everything downstream: if Stage-3 technique labels on real telemetry are wrong most of the time, then attack-graph construction, risk scoring, and mitigation ranking must be evaluated under that error rate, not under the error rate of the rule-text benchmark.
+
+The second motivation concerns LLM agents. Tool-using agents built on the ReAct loop \cite{yao2023react} and plan-then-execute prompting \cite{wang2023planandsolve} are increasingly proposed as triage automation. On our benign host sessions --- real background activity from emulation-range hosts, 100\% of which contains security-relevant but non-malicious events such as administrative tooling, software updates, and scripted management --- unconstrained agents escalate almost everything: benign false-escalation rates (FER) of 79.2\%--91.7\%, comparable to or worse than the 89.2\% of the rule-based SIEM baseline they are meant to improve on. An agent that pages an analyst on nine of ten benign sessions recreates, at higher unit cost, the alert-fatigue conditions documented in \cite{alahmadi2022falsepositives}. The relevant design question is therefore not whether an LLM can recognize an attack, but whether its escalation behavior can be bounded by calibration-fitted gates that keep most windows on local CPU and reserve model calls for windows whose local evidence is genuinely ambiguous. This is the cascade pattern studied for general LLM workloads by FrugalGPT \cite{chen2023frugalgpt}, applied here to a security-specific decision with an asymmetric cost structure.
+
+Two measurement choices run through the study and are worth stating before the questions. First, the primary operational metric is the benign false-escalation rate: the fraction of benign windows a system sends to a human analyst. Recall matters, and we report it everywhere, but recall is cheap to buy by escalating everything --- the SIEM baseline recalls 0.8083 of malicious held-out windows while escalating 89.2\% of benign ones --- so a triage claim that does not state its FER is incomplete. Second, every cross-system comparison is made on identical windows under one protocol, with paired statistical tests, because the effects we report (a routing null on accuracy, a five-fold FER reduction) are exactly the kind that unpaired, per-system evaluations obscure.
+
+The study is also deliberately scoped. The pipeline's main line has four stages --- parse/normalise, technique mapping, attack-chain graph, mitigation ranking --- and the claims concern those stages. The reference implementation contains additional components (threat-actor attribution, kill-chain sequencing, CVE retrieval, scalar risk scoring) that were part of the earlier nine-stage design; they are validated as instruments in Appendix~B and carry no main-text claim, because on real telemetry their inputs are the Stage-3 labels whose error rate RQ1 measures, and evaluating them as headline components would multiply claims without adding evidence.
+
+We organize the study around three research questions.
+
+\textbf{RQ1 (Cross-domain generalization).} How much of the ATT\&CK mapping accuracy reported on rule text and CTI prose survives the shift to raw endpoint runtime telemetry, and does mapper ranking survive with it?
+
+\textbf{RQ2 (Error propagation).} When Stage-3 mapping errors are this frequent, how do they propagate through attack-chain graph reconstruction and mitigation ranking: amplified, transmitted, or buffered?
+
+\textbf{RQ3 (Bounded routing).} Against an open-source SIEM baseline and unconstrained LLM agents, what does calibration-bounded routing buy on the operational metrics --- benign false escalations, malicious recall, token cost, and latency --- and does it buy anything on single-alert accuracy?
+
+Our contributions are empirical and are stated with their signs, including the negative result:
+
+\begin{enumerate}
+\item \textbf{A leakage-audited real-telemetry corpus.} 715 incident windows (13,515 events) segmented deterministically from OTRF \cite{otrf2023securitydatasets} and Splunk Attack Data \cite{splunk2024attackdata} captures, with campaign-disjoint calibration/evaluation splits and three formal leakage probes (Section~\ref{sec:corpus}).
+\item \textbf{A domain-shift measurement (C1).} Five local mappers evaluated on Sigma rules, TRAM prose, and OTRF/Splunk runtime telemetry under one protocol, with campaign-clustered confidence intervals and explicit chance floors. Accuracy collapses toward chance on runtime telemetry, and the mapper ranking inverts between domains (Section~\ref{sec:rq1}).
+\item \textbf{An error-elasticity measurement (C2).} Oracle-ablation on $N=520$ real windows shows that Stage-2 normalization recovery is a null ($\Delta = 0.0$), that attack-graph edge reconstruction amplifies Stage-3 error super-linearly ($\eta_{3\to7} = 1.1511$), and that strict STIX M1xxx mitigation ranking buffers it ($\eta_{3\to9} = 0.7588$) (Section~\ref{sec:rq2}).
+\item \textbf{A matched-budget routing evaluation (C3), with an honest negative.} On 1,600 real-telemetry architecture $\times$ backbone runs, bounded routing is statistically indistinguishable from standalone routing on single-alert accuracy ($p = 0.4292$, $n = 200$); we make no accuracy-superiority claim. What bounded routing buys is a 5.1x--5.6x reduction in benign false escalations relative to the SIEM baseline and unconstrained agents, at 5x--16x lower token cost (Section~\ref{sec:rq3}).
+\end{enumerate}
+
+Section~\ref{sec:background} reviews related work. Section~\ref{sec:corpus} describes the corpus and leakage auditing. Section~\ref{sec:system} describes the four-stage system, the gating protocol, and the statistical methods. Section~\ref{sec:results} reports results by research question. Section~\ref{sec:discussion} discusses operational implications, Section~\ref{sec:validity} threats to validity, licensing, and ethics, and Section~\ref{sec:conclusion} concludes. Appendices document a synthetic pilot (Appendix~A), the Sigma instrument validation (Appendix~B), and the deterministic cache-replay ledger (Appendix~C).
+
+\section{Background and Related Work}
+\label{sec:background}
+
+\subsection{Automated ATT\&CK mapping}
+
+ATT\&CK \cite{strom2018attack} provides the technique taxonomy; the STIX distribution \cite{mitre2024attackstix} provides the machine-readable ground truth, including the M1xxx mitigation objects we use in Stage 4 of our pipeline (Stage 9 of the reference implementation's numbering). Automated mapping has been studied mainly on text written by humans. TTPDrill \cite{husari2017ttpdrill} extracts threat actions from CTI reports with an ontology plus NLP/IR pipeline and reports precision and recall above 82\% on Symantec reports. rcATT \cite{legoy2020rcatt} formulates the task as multi-label classification over report text. TRAM \cite{ctid2023tram} ships analyst-annotated sentences for 50 techniques and a fine-tuned classifier baseline. Domain-adapted encoders --- SecureBERT \cite{aghaei2022securebert}, trained on 1.1 billion words of cybersecurity text, and CySecBERT \cite{bayer2024cysecbert}, adapted on a curated cybersecurity corpus --- improve text classification in-domain and are natural encoder choices for a hybrid mapper; our SecBERT Hybrid mapper follows this line. What this literature does not establish is performance on raw telemetry, where the input is a sequence of Sysmon and Windows Event records rather than prose. The lexical channel that text mappers rely on is largely absent: our first leakage probe (Section~\ref{sec:corpus}) finds that only 0.4437 of gold technique names appear verbatim even in Sigma rule text, and masking them removes half of the measured Top-1 accuracy there. On telemetry, there is no author text to leak.
+
+\subsection{SIEM rule repositories and false-positive fatigue}
+
+The SigmaHQ corpus \cite{sigmahq2024sigma} and Splunk's ESCU content \cite{splunk2024securitycontent} are the two large open detection-content repositories, and together they define the open-source SIEM baseline an SOC can deploy today. Rule engines match broadly by design: a rule that fires on a technique's procedure examples will also fire on administrative activity that resembles them. Alahmadi et al.~\cite{alahmadi2022falsepositives} document the operational consequence: analysts in seven SOCs reported that most alarms are false positives, predominantly benign triggers, and that validation load drives desensitization. Our SIEM baseline quantifies the same phenomenon on controlled data: on the full 715-window corpus it escalates 144 of 160 benign windows (FER 0.9000), and on the held-out evaluation split its benign FER is 89.2\%. A triage system that cannot beat that number on benign windows adds no operational value, whatever its recall.
+
+\subsection{LLM cascades and tool-using agents}
+
+FrugalGPT \cite{chen2023frugalgpt} formalized the LLM cascade: order models by cost, score each answer, and escalate only when the score is low. Our router differs in what is scored. The gate is not a learned judge of answer quality but two calibration-fitted margins computed from the local pipeline's own outputs --- a Stage-3 label-margin gate and a Stage-8 chain-invariant gate --- and the escalation decision is a security decision (page an analyst or not), not only a generation-quality decision. ReAct \cite{yao2023react} interleaves reasoning traces with tool calls; Plan-and-Solve \cite{wang2023planandsolve} separates plan construction from execution. Both patterns are represented in our grid as unconstrained agent arms, with turn budgets $T=6$ and $T=12$. Prior SOC-agent evaluations have typically used small, curated incident sets; our agent arms run on the same 240-window held-out split as every other arm, including 120 benign windows drawn from real host background sessions, which is where their escalation behavior is decided.
+
+Three further strands of related work bound our design. First, the Sigma specification \cite{sigmahq2024sigma} defines a vendor-neutral rule format whose rule text is written to be read by analysts; that readability is precisely what makes rule text a favorable input distribution for text mappers, and why we treat Sigma accuracy as an instrument check rather than as field performance. Second, the TRAM project \cite{ctid2023tram} represents the strongest public version of the CTI-prose setting: analyst-annotated sentences, a closed set of 50 frequent techniques, and a fine-tuned transformer baseline. Our TRAM numbers use the same closed set, so the prose-to-telemetry drop we report is not an artifact of label-set size; the closed-support chance floors in Table~\ref{tab:domain_shift_t3} make the label-set sizes explicit for every domain. Third, cost-aware routing has been studied for question answering and classification workloads \cite{chen2023frugalgpt}, where the cost of a wrong routing decision is a wrong answer. In triage the costs are asymmetric and operational: a false negative is a missed attack, a false positive is an analyst page, and the exchange rate between them is set by staffing, not by the task. Our gate fitting (Section~\ref{sec:system}) encodes that exchange rate directly, as an FER budget subject to a recall floor, rather than as an accuracy objective with a cost penalty.
+
+\section{Real Multi-Source Incident Corpus and Leakage Auditing}
+\label{sec:corpus}
+
+\subsection{Sources and segmentation}
+
+The corpus is built from two public adversary-emulation telemetry collections: the OTRF Security Datasets \cite{otrf2023securitydatasets} (MIT License) and Splunk Attack Data \cite{splunk2024attackdata} (Apache-2.0), joined with Splunk ESCU detection content \cite{splunk2024securitycontent} for the SIEM baseline. No window is synthetically composed: every window is a contiguous slice of a real capture from an emulation-range host.
+
+Segmentation is deterministic on (host, user, timestamp). Events are grouped by capture, host, and user; a new window opens when the inter-event gap exceeds 15 minutes, and a window boundary is only accepted where a quiet gap of at least 120~s separates attack activity from benign activity within the same capture. The guard matters because OTRF and Splunk captures interleave attack execution with ordinary host background activity on the same machine; without it, benign background events would be absorbed into attack windows and the benign class would be defined by construction rather than observed. The observed minimum within-capture attack-to-benign gap in the released corpus is 141.9~s. Figure~\ref{fig:segmentation} shows one segmented multi-technique campaign window.
+
+Windows are tiered by their gold technique count, assigned from the emulation harnesses' execution records and the ATT\&CK STIX ground truth \cite{mitre2024attackstix}: Tier-A windows carry two or more techniques (88 windows with $\ge$3, 67 with exactly 2), Tier-B windows carry exactly one technique (400 windows), and Tier-C windows are real benign background sessions (160 windows). Tier-C is the operationally decisive class: every Tier-C window contains security-relevant non-malicious events --- administrative tooling, patching, scripted management, security-software activity --- of exactly the kind that rule engines and agents over-escalate. All 160 Tier-C windows are Splunk-sourced host background captures; we return to this in Section~\ref{sec:validity}.
+
+The corpus holds 715 windows and 13,515 events across 171 campaigns and 126 hosts: 148 windows (4,888 events) from OTRF and 567 windows (8,627 events) from Splunk. Splits are campaign-disjoint: no campaign identifier appears in both the calibration (\texttt{calib}, 148 windows) and evaluation (\texttt{eval}, 567 windows) partitions. Gate thresholds (Section~\ref{sec:system}) are fitted on \texttt{calib} only. The held-out grid evaluation uses a fixed 240-window subset of \texttt{eval}: all 120 eval Tier-A windows and 120 Tier-C windows. Table~\ref{tab:corpus_t1} is the full datasheet.
+
+\input{../artifacts/latex/table_t1_corpus_datasheet.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../artifacts/figures/fig_f2_real_incident_segmentation_timeline.pdf}
+\caption{Segmentation of one real multi-technique campaign window. Events are placed on their capture timestamps; the window boundary follows the $\le$15~min grouping rule and the $\ge$120~s quiet-gap guard separates the attack steps from surrounding benign host activity.}
+\label{fig:segmentation}
+\end{figure}
+
+\subsection{Window statistics and label provenance}
+
+Window sizes differ sharply by source, and the difference is a property of the captures rather than of the segmentation: OTRF windows carry a median of 35 events (IQR [35, 35]) because the OTRF captures record dense, short emulation runs, while Splunk windows carry a median of 6 events (IQR [2, 35]) across longer, sparser host sessions; the pooled median is 12 events (IQR [3, 35]). We report these numbers because window length is the most obvious confound for both mapping and routing --- longer windows contain more evidence and more noise --- which is why the Stage-8 gate is barred from using size features (Section~\ref{sec:system}) and why Figure~\ref{fig:sensitivity} checks the routing result across benign window-length quartiles.
+
+Gold labels come from the emulation side, not from annotator judgment. Each capture was produced by executing a documented adversary procedure on the range; the procedure's ATT\&CK techniques, taken from the ATT\&CK STIX data \cite{mitre2024attackstix}, are the window's gold technique set, and the gold mitigation set is the STIX M1xxx objects linked to those techniques. Benign windows are capture intervals in which no procedure executed. This provenance is stronger than post-hoc annotation --- there is no inter-annotator agreement to report because there were no annotators --- and weaker in one specific way: the label set is limited to what the harnesses executed, so a window's gold set can omit techniques that a procedure performed but did not document. Section~\ref{sec:validity} treats this under construct validity.
+
+\subsection{Leakage probes}
+
+Three probes audit the corpus and the evaluation protocol before any model is run. All three are reported in the notes to Table~\ref{tab:corpus_t1} and are recomputed by the contract test suite.
+
+\textbf{Probe 1 (lexical overlap).} 0.4437 of gold technique names appear verbatim in the Sigma rule text of the in-domain benchmark. Masking technique names in a 150-item sample drops Top-1 accuracy from 0.2333 to 0.1133 ($\Delta = -0.12$). A substantial share of in-domain mapper accuracy is therefore lexical matching against author text, a channel that does not exist for raw telemetry.
+
+\textbf{Probe 2 (split hygiene).} The \texttt{calib} and \texttt{eval} partitions share 0 campaigns. Six capture hosts carry both malicious and benign windows; the $\ge$120~s quiet-gap guard (observed minimum 141.9~s) is what keeps those windows separable, and the contract tests assert the guard on every release.
+
+\textbf{Probe 3 (train contamination).} The corpus shares 0 duplicate SHA-256 event hashes with the Sigma training corpus. Real-telemetry scores cannot be explained by memorized training items.
+
+\section{System Architecture, Invariant Gating, and Evaluation Protocol}
+\label{sec:system}
+
+\subsection{The four-stage main line}
+
+The evaluated system is a four-stage pipeline (Figure~\ref{fig:architecture}):
+
+\begin{enumerate}
+\item \textbf{Parse/Normalise.} Raw Sysmon and Windows Event records are parsed into a common event schema; Base64 payloads and command lines are decoded and normalized so that downstream stages see canonical process, file, registry, and network fields.
+\item \textbf{ATT\&CK Technique Mapping.} A local mapper assigns ATT\&CK technique labels to the window. We evaluate five local mappers under one protocol: a zero-shot mapper (\texttt{ZeroShotMapper}), BM25 retrieval (\texttt{BM25Mapper}), dense retrieval (\texttt{DenseRetrieverMapper}), a SecureBERT-based hybrid (\texttt{SecBERTHybridMapper}), and a hierarchical hybrid (\texttt{HierarchicalMapper}) that first predicts the tactic and then the technique within it.
+\item \textbf{Attack-Chain Graph.} Predicted techniques become nodes in a directed attack-chain graph ordered by ATT\&CK tactic progression; edges encode feasible tactic-to-tactic transitions over the window's hosts and sessions. A chain-invariant score summarizes how coherently the window's labels form an attack chain, as opposed to a scatter of unrelated detections.
+\item \textbf{Mitigation Ranking.} For the predicted techniques, the system ranks strict STIX M1xxx mitigations \cite{mitre2024attackstix} and reports nDCG@3 against the gold mitigation set. Only identifiers in the STIX mitigation namespace are admissible outputs; free-form mitigation text is rejected by construction.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../artifacts/figures/fig_f1_four_stage_architecture.pdf}
+\caption{The four-stage main line and the two calibration-fitted gates. Stage 3 emits technique labels with a top-2 margin; Stage 8 (chain-risk scoring over the attack-chain graph) emits an invariant score. A window is escalated to an LLM only when a gate fires; otherwise the local decision stands.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Invariant gating}
+
+Escalation is controlled by two thresholds fitted on the \texttt{calib} split only, minimizing benign FER subject to a malicious-recall floor. The Stage-3 margin gate fires when the local mapper's mean top-2 margin falls below $\theta_3 = 0.05$ at high top-1 confidence, marking the label set as locally ambiguous. The Stage-8 invariant gate fires when the chain-invariant score reaches $\theta_8^{*} = 0.575$. At the selected operating point on the held-out split, the per-stage gate escalates 36.25\% of windows, holds malicious recall at 0.5583, and holds benign FER at 0.1667 (Table~\ref{tab:routing_frontier_t5}).
+
+One confound is excluded by construction. Window size correlates with both attack intensity and benign background volume, so a gate that used event counts could appear to route well by routing on size. The Stage-8 gate is forbidden from consuming window-size features: the key set \texttt{FORBIDDEN\_WINDOW\_SIZE\_KEYS} (including \texttt{n\_events} and raw node counts) is rejected by an assertion in \texttt{ctab/risk.py} whenever gate inputs are assembled, and a contract test verifies the guard. Figure~\ref{fig:sensitivity} (panel a) adds an empirical check: benign FER is stable across benign window-length quartiles, so the routing result is not a window-size artifact.
+
+\subsection{Arms and backbones}
+
+Six arms run on the full 240-window held-out split and two robustness arms on an 80-window subsample, for 1,600 architecture $\times$ backbone runs in total (Table~\ref{tab:architecture_grid_t6}):
+
+\begin{itemize}
+\item \textbf{Open-Source SIEM.} SigmaHQ rules plus ESCU content \cite{sigmahq2024sigma,splunk2024securitycontent}: 2,375 rules matched by a YAML rule engine; a window is escalated if any rule fires. This arm also runs on the full 715-window corpus.
+\item \textbf{Local-Only Waterfall.} The four-stage pipeline with no LLM access; its Stage-8 gate decision is final.
+\item \textbf{Confidence Cascade.} The gated pipeline; escalated windows go to an LLM that returns a final verdict. Two backbones: \texttt{gemini-3.5-flash-lite} and \texttt{qwen/qwen3.8-27b}.
+\item \textbf{Plan-and-Execute.} A planner decomposes the window investigation, an executor runs tool steps, and a synthesizer decides \cite{wang2023planandsolve}; Gemini backbone.
+\item \textbf{Autonomous ReAct.} A ReAct loop \cite{yao2023react} with tool access and a turn budget of $T=6$ (Gemini, full split; Qwen, 80-window subsample) or $T=12$ (Gemini, 80-window subsample).
+\end{itemize}
+
+All LLM outputs behind the grid are replayed from a deterministic cache: 3,145 cached calls keyed by SHA-256 prompt hashes (Appendix~C). Reproduction of every table and figure in this paper requires zero API calls.
+
+The two subsample arms exist to bound the cost of the robustness checks, not to support headline claims: the ReAct $T{=}12$ and ReAct--Qwen arms run on a fixed 80-window subsample (40 malicious, 40 benign) drawn from the same held-out split, and their wider intervals in Table~\ref{tab:architecture_grid_t6} reflect that. Where a subsample number is quoted in the text (ReAct $T{=}12$ recall 0.9250, FER 0.8750), it is quoted as a subsample result. No headline claim rests on a subsample arm: C3's FER reduction is computed from the full-split SIEM, Plan-and-Execute, ReAct $T{=}6$, and cascade arms only.
+
+\subsection{Calibration and pairing protocol}
+
+Threshold fitting uses the \texttt{calib} split (148 windows) exclusively. The fitter grids $\theta_3$ and $\theta_8$ jointly, scores each candidate by benign FER on \texttt{calib}, and keeps the lowest-FER candidate whose malicious recall clears the protocol's recall floor; the selected pair ($\theta_3 = 0.05$, $\theta_8^{*} = 0.575$) is then frozen before any \texttt{eval} window is scored. The single-alert routing sweep behind the accuracy null is a separate, earlier instrument: it varies a margin threshold on $n = 200$ alerts and compares routed accuracy against random routing at matched escalation budgets and against the full-LLM reference, which is the comparison that returns $p = 0.4292$ at the selected $\theta^{*} = 0.10$.
+
+The pairing unit for McNemar tests is the window: two arms are compared on the set of held-out windows both scored, and the test counts discordant windows only \cite{mcnemar1947note}. Following Dietterich's analysis \cite{dietterich1998approximate}, McNemar is the appropriate test here because each arm is executed once per window under a frozen configuration, so resampled-training-set tests do not apply. Holm correction \cite{holm1979sequentially} is applied within each pre-declared family (all arms against the SIEM baseline; all arms against Local-Only), not across the whole paper, and both raw and adjusted values are carried in Table~\ref{tab:architecture_grid_t6}. Latency is wall-clock per window measured during the original grid execution and stored per window in \texttt{artifacts/real\_grid\_per\_incident.csv}; cache replay reproduces decisions and token counts exactly, and reproduces latency only as recorded, which is why we report latency as a recorded quantity rather than a re-measured one.
+
+\subsection{Metrics and statistical protocol}
+
+We report malicious recall, benign false-escalation rate (FER: the fraction of benign windows escalated to an analyst), triage accuracy, technique F1, mitigation nDCG@3 against strict STIX M1xxx gold sets, mean latency, and mean token cost per window. Mitigation nDCG@3 is defined on malicious windows; it is not defined on benign windows, which have no gold mitigation set. Confidence intervals are 95\% campaign-clustered bootstrap intervals ($B = 2{,}000$), clustering on campaign so that windows from one emulation campaign are resampled together. Pairwise arm comparisons on the shared held-out windows use paired McNemar tests \cite{mcnemar1947note,dietterich1998approximate} with Holm--Bonferroni correction \cite{holm1979sequentially} across each comparison family. Error propagation (RQ2) uses oracle ablation: one stage's output is replaced by ground truth and downstream metrics are re-measured, on $N = 520$ real windows spanning 149 campaigns. We define the stage elasticity $\eta_{i\to j}$ as the ratio of the relative change induced in stage $j$'s error to the relative change in stage $i$'s error; $\eta > 1$ is amplification, $\eta < 1$ is buffering.
+
+\section{Empirical Results}
+\label{sec:results}
+
+\subsection{RQ1: Cross-domain generalization collapse}
+\label{sec:rq1}
+
+Table~\ref{tab:domain_shift_t3} and Figure~\ref{fig:domain_shift} report the five local mappers on the three domains. On held-out Sigma rules ($N = 2{,}530$, 5 seeds), the Hierarchical mapper reaches 0.389 Top-1 exact accuracy (95\% CI [0.301, 0.477]), ahead of the ZeroShot mapper (0.247), dense retrieval (0.225), BM25 (0.186), and the SecBERT hybrid (0.162), against a closed-set chance floor of 0.40\%. This is the ranking a reader of the rule-text literature would expect: structure and domain adaptation help, in that order.
+
+The two TRAM samples also differ from each other in an informative way. The bootstrap sample ($N = 1{,}500$) is drawn from TRAM's full annotated sentence pool, while the analyst subset ($n = 163$) is the smaller, harder evaluation slice; every mapper scores lower on the analyst subset than on the bootstrap sample (Hierarchical 0.135 vs.\ 0.195; ZeroShot 0.086 vs.\ 0.181; BM25 0.031 vs.\ 0.149). Even within one corpus and one label set, the choice of evaluation slice moves scores by 6--12 points, which is a further reason to distrust single-number mapper claims. The telemetry slices show the same slice sensitivity in the other direction: Splunk Tier-A Recall@3 (0.179 for the Hierarchical mapper) is higher than OTRF Tier-A (0.073), because multi-technique windows give a mapper three chances to hit any gold technique, while Tier-B AnyTag allows one prediction against one label.
+
+On TRAM CTI prose the ranking already breaks. On the bootstrap sample ($N = 1{,}500$), dense retrieval scores 0.303 and the Hierarchical mapper 0.195; on the analyst subset ($n = 163$) the Hierarchical mapper scores 0.135. TRAM rows carry no bootstrap intervals in our protocol (the corpus is distributed as fixed analyst annotations), so we report point scores only and do not claim significance for the inversion; the direction, however, is the same in both TRAM samples, and the mapper that wins in-domain is no longer the mapper that wins on prose.
+
+On runtime telemetry the collapse is near-total. On single-technique (Tier-B) windows, scored by Top-1 AnyTag against closed-support chance floors of 3.03\% (OTRF) and 0.93\% (Splunk), the Hierarchical mapper reaches 7.2\% on OTRF (95\% CI [1.2, 14.3]) and 6.0\% on Splunk ([2.2, 13.5]). The ZeroShot mapper --- no training, no hierarchy, no domain adaptation --- reaches 6.0\% and 5.1\% on the same windows, inside the Hierarchical mapper's intervals on both corpora. On multi-technique (Tier-A) windows, Recall@3 for the Hierarchical mapper is 7.3\% on OTRF and 17.9\% on Splunk. Several mapper--corpus cells sit at or below their chance floors: the SecBERT hybrid scores 1.2\% on OTRF Tier-B against a 3.03\% floor, and dense retrieval scores 0.0\% there. Every component that improved in-domain accuracy --- hierarchy, domain-adapted encoding, retrieval over rule text --- was fitted to regularities of rule prose, and those regularities are absent from process-creation logs. We refer to this as rule-prose overfitting: the in-domain benchmark measures fit to the annotation artifact as much as fit to attacker behavior.
+
+The lift-over-chance view sharpens the point. In-domain, the Hierarchical mapper's 0.389 is a 96.47x lift over the 0.40\% closed-set floor --- the benchmark makes the mapper look two orders of magnitude better than chance. On OTRF Tier-B the same mapper's lift is 2.39x, and on Splunk Tier-B 6.47x; the ZeroShot mapper's lifts on those corpora are 1.99x and 5.45x. Most of the in-domain lift is therefore a property of the input representation, not of the model: rule text restates the label in near-label vocabulary (Probe 1 quantifies the verbatim channel at 0.4437), and telemetry does not. It is also worth noting what does not collapse. The SecBERT hybrid, the weakest in-domain mapper at 0.162, is not the weakest on telemetry in every cell, and BM25 --- no learned component at all --- matches the ZeroShot mapper on OTRF Tier-B at 6.0\%. When the input carries almost no label vocabulary, learned and unlearned mappers converge to the same small set of signal sources: process names, command-line tokens, and file paths. That convergence, visible across all five mappers and both telemetry corpora, is the substantive content of C1.
+
+Two consequences follow. First, cross-domain claims for ATT\&CK mappers should be stated per input distribution; a single accuracy number without a domain is not interpretable. Second, downstream stages in any deployed pipeline operate at the runtime error rate, not the benchmark error rate. RQ2 measures what that does to the rest of the pipeline.
+
+\input{../artifacts/latex/table_t3_domain_shift.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../artifacts/figures/fig_f3_domain_shift_with_chance_floors.pdf}
+\caption{Cross-domain degradation of local ATT\&CK mappers from Sigma rule text to TRAM prose to OTRF/Splunk runtime telemetry, with closed-support chance floors (0.40\%, 2.00\%, 3.03\%, 0.93\%) marked. Intervals are 95\% campaign-clustered bootstrap intervals where the protocol defines them.}
+\label{fig:domain_shift}
+\end{figure}
+
+\subsection{RQ2: Error propagation and structural buffering}
+\label{sec:rq2}
+
+Table~\ref{tab:error_propagation_t4} reports oracle ablation on $N = 520$ real windows (149 campaigns). The first result is a null, and we report it as one. Replacing Stage-2 normalization output with oracle output changes Stage-3 Top-1 by $\Delta = 0.0$ and Stage-9 mitigation nDCG by $\Delta = 0.0$, in the combined slice and in both tier slices. The conditional failure rates explain why: Stage 3 fails on 0.9905 of windows where Stage 2 erred and on 0.9871 of windows where Stage 2 was clean (risk ratio 1.0035, 95\% CI [0.9802, 1.0181]). At the runtime operating point, Stage-3 failure is so close to saturation that Stage-2 recovery has nothing left to recover. Effort spent improving Base64 and command-line normalization, at least as Stage-3 input preparation, is effort spent on a stage whose errors do not gate the outcome.
+
+Downstream of Stage 3, the two consumers of technique labels behave oppositely. Attack-graph edge reconstruction amplifies Stage-3 error: $\eta_{3\to7} = 1.1511$ (95\% CI [1.0646, 1.2398]) on the combined slice and $1.1943$ ([1.0757, 1.3093]) on Tier-A campaigns. The mechanism is structural: a wrong technique label does not only remove a correct node, it inserts edges to tactic successors of the wrong node and prunes edges of the missing one, so edge error grows faster than node error. Strict STIX mitigation ranking buffers the same error: $\eta_{3\to9} = 0.7588$ ([0.6338, 0.8535]) combined and $0.4870$ ([0.3455, 0.6371]) on Tier-A. Mitigations attach to techniques through the STIX relationship graph, and the gold mitigation sets of neighboring techniques overlap; a mapper that lands on a tactic-adjacent technique still retrieves part of the correct M1xxx set, so ranking quality degrades sub-linearly. The pipeline implication is asymmetric: trust the mitigation output more than the graph output, and treat graph edges derived from local labels on real telemetry as hypotheses, not structure.
+
+The tier slices show the same pattern at both difficulty levels, which rules out the explanation that elasticity is an artifact of pooling. On Tier-B windows (400 windows, 129 campaigns), $\eta_{3\to7} = 1.0866$ ([1.0220, 1.1776]) and $\eta_{3\to9} = 0.8243$ ([0.7055, 0.9038]): amplification and buffering persist, both closer to 1 than in Tier-A, consistent with single-technique windows offering fewer edges to corrupt and fewer neighboring techniques to borrow mitigations from. The Stage-2 null is exact in every slice ($\Delta = 0.0$ for both downstream stages), and the conditional Stage-3 failure rate never drops below 0.987 in any slice. At this operating point the binding constraint on the whole pipeline is the Stage-3 label itself; every other stage is either a multiplier or an attenuator of that label's error, and engineering effort allocated by that fact goes to mapping and to escalation policy, not to normalization.
+
+\input{../artifacts/latex/table_t4_error_propagation.tex}
+
+\subsection{RQ3: Bounded routing vs.\ SIEM and unconstrained agents}
+\label{sec:rq3}
+
+\paragraph{The accuracy null.} We first report the result that disciplines the rest of this section. On the single-alert routing evaluation ($n = 200$), margin routing at the selected threshold $\theta^{*} = 0.10$ (30.5\% escalation) reaches Top-1 accuracy 0.435 against 0.4189 for random routing at the same budget, a lift of 0.0161 with $p = 0.4292$ against the full-LLM reference. Routing does not significantly improve single-alert accuracy, at this threshold or at any other threshold in the sweep (Table~\ref{tab:routing_frontier_t5} holds technique F1 constant at 0.1102 across the frontier for the same reason: the gate changes who decides, not what the local mapper knows). We therefore claim nothing about routing and accuracy. The case for routing rests on escalation behavior and cost.
+
+\paragraph{The frontier.} Table~\ref{tab:routing_frontier_t5} sweeps the Stage-8 threshold for a single global gate and for the per-stage gate. At the calibration-selected per-stage operating point ($\theta_8^{*} = 0.575$), 36.25\% of held-out windows are escalated, malicious recall is 0.5583, benign FER is 0.1667, and mean cost is 487.4 tokens per window. The high-recall point $\theta_8 = 0.45$ escalates 57.92\% of windows and trades FER 0.3667 for recall 0.7917. Figure~\ref{fig:fer_frontier} plots FER and recall against escalation budget with the SIEM and unconstrained-agent operating points overlaid: the bounded frontier sits far below both on the FER axis at every budget.
+
+\paragraph{Per-stage vs.\ single global gate.} The frontier table also separates the two gate designs, and the comparison is not one-sided. At the same $\theta_8 = 0.575$, the single global gate escalates less (31.25\% of windows) and posts a lower benign FER (0.0917) than the per-stage gate (36.25\%, 0.1667), at slightly lower recall (0.5333 vs.\ 0.5583) and lower mean cost (419.7 vs.\ 487.4 tokens). At $\theta_8 = 0.45$ the ordering is the same: the single gate holds FER at 0.2917 against the per-stage gate's 0.3667, with recall 0.7750 against 0.7917. The Stage-3 margin gate, in other words, buys a small recall increment at a real FER price, by escalating locally ambiguous windows that the chain-invariant gate alone would have closed. We retain the per-stage design as the headline configuration because it was the configuration selected on \texttt{calib} under the protocol's recall floor, and because its recall advantage concentrates in Tier-A multi-technique windows, where a missed escalation is costliest; but a deployment whose FER budget is tighter than its recall floor should choose the single global gate, and Table~\ref{tab:routing_frontier_t5} gives it the numbers to do so. Reporting both is the point of a frontier: the contribution is the measured trade-off surface and the fitting protocol, not a claim that one point on it dominates.
+
+\paragraph{The grid.} Table~\ref{tab:architecture_grid_t6} reports the 1,600-run grid. The SIEM baseline recalls 0.8083 of malicious windows but escalates 89.2\% of benign windows, with mitigation nDCG@3 of 0.2158 --- it detects, and it pages, indiscriminately. The unconstrained agents recall more (Plan-and-Execute 0.8417; ReAct $T{=}6$ 0.9000) and page almost as indiscriminately (FER 0.7917 and 0.9167), at 2,327.9 and 4,990.9 mean tokens per window. The bounded cascades invert the profile: benign FER 0.1750 (Gemini) and 0.1583 (Qwen) --- a 5.1x--5.6x reduction against the SIEM and ReAct operating points --- at 508.2 and 523.2 tokens per window, 5x--16x below the unconstrained arms. The FER differences against the SIEM arm survive Holm correction (Cascade--Gemini $p_{\text{Holm}} = 0.000206$; Cascade--Qwen $p_{\text{Holm}} = 0.000069$); the cascade--local accuracy difference does not ($p_{\text{Holm}} = 0.067383$), consistent with the accuracy null. The Local-Only waterfall, with no LLM at all, posts the highest triage accuracy (0.6958) and a benign FER of 0.1667, at 997.05~ms and zero tokens; the cascade's gain over local-only is concentrated in mitigation ranking (nDCG@3 0.4443 vs.\ 0.4216) and recall stability, not in raw accuracy. ReAct at $T{=}12$ on the subsample recalls 0.9250 and still escalates 0.8750 of benign windows: more turns buy recall, not discipline.
+
+\paragraph{Latency, tool behavior, and what the agents spend.} The Pareto structure is visible in Figure~\ref{fig:pareto}. The SIEM arm is the fastest in the grid (36.14~ms per window, zero tokens) and the least discriminating. Local-Only runs at 997.05~ms on CPU. The cascades run at 1,640.67~ms (Qwen) and 2,574.43~ms (Gemini) mean latency --- the average includes the majority of windows that never leave the local pipeline --- while Plan-and-Execute (3,626.23~ms) and ReAct $T{=}6$ (4,320.00~ms) pay multi-turn latency on every window. Tool behavior does not explain the FER gap: the agent arms' tool precision is high (0.9140 for Plan-and-Execute, 0.9890 for ReAct $T{=}6$, against 0.8896 and 0.9089 for the cascades), so the agents are mostly calling the right tools and reading real evidence. Their redundant-call rates are also modest (0.0860 and 0.0131). The over-escalation is a decision-policy failure, not a tool-use failure: given correct intermediate evidence about a benign window, the unconstrained loop still concludes by escalating, because no step in the loop is charged for a false page. This is the mechanism behind the Discussion's claim that discipline must come from an external budget.
+
+\paragraph{SIEM comparison and disaggregation.} Table~\ref{tab:siem_comparison_t7} makes the head-to-head explicit. On the full corpus, only the SIEM arm ran: recall 0.7081, benign FER 0.9000 (144 of 160 benign windows escalated). There is no full-corpus cascade or agent number, and we do not present one. On the held-out split the three-way comparison is as above. Disaggregated by corpus (Tier-A eval: OTRF $N = 41$, Splunk $N = 79$), the ordering of arms is preserved on both corpora, with absolute recall lower on OTRF throughout --- consistent with the RQ1 finding that OTRF telemetry is the harder distribution. All 120 eval Tier-C benign windows are Splunk background captures, so every benign FER in this paper is a measurement against Splunk host background activity; Section~\ref{sec:validity} treats this as a construct-validity limit, and Figure~\ref{fig:sensitivity} (panel b) shows the per-corpus split.
+
+\input{../artifacts/latex/table_t5_routing_frontier.tex}
+
+\input{../artifacts/latex/table_t6_architecture_grid.tex}
+
+\input{../artifacts/latex/table_t7_siem_comparison.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../artifacts/figures/fig_f4_benign_fer_vs_escalation_budget.pdf}
+\caption{Benign false-escalation rate and malicious recall against escalation budget on the held-out split ($N = 240$). The open-source SIEM (FER 89.2\%) and unconstrained agents (79.2\%--91.7\%) sit at the top of the FER axis; the bounded routing frontier reaches FER 15.8\%--17.5\% at the calibration-selected operating point.}
+\label{fig:fer_frontier}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../artifacts/figures/fig_f5_cost_latency_pareto_real.pdf}
+\caption{Cost--latency Pareto view of the grid arms ($N = 240$). Bounded cascades occupy the low-token region (about 510 tokens per window) with benign FER under 0.18; unconstrained agents pay 2,328--8,111 tokens per window without reducing benign escalations.}
+\label{fig:pareto}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../artifacts/figures/fig_f6_sensitivity_sweep_and_loco.pdf}
+\caption{Sensitivity analyses. (a) Stage-8 threshold sweep and benign window-length quartile check: benign FER is stable across quartiles, so routing is not a window-size artifact. (b) Per-corpus disaggregation (OTRF Tier-A eval $N = 41$; Splunk Tier-A eval $N = 79$). All 120 eval Tier-C benign windows originate from Splunk background host captures.}
+\label{fig:sensitivity}
+\end{figure}
+
+\section{Discussion and Operational Implications}
+\label{sec:discussion}
+
+\textbf{When local CPU suffices.} The Local-Only waterfall is the arm an operations team should benchmark first. It posts the best triage accuracy in the grid (0.6958), a benign FER of 0.1667, mitigation nDCG@3 of 0.4216, and zero token cost at about one second per window on CPU. For a SOC whose binding constraint is analyst pages, local-only with a fitted Stage-8 gate already captures most of what bounded routing delivers; the cascade adds mitigation-ranking quality and a second opinion on ambiguous windows, at roughly 510 tokens per window on the windows it escalates. What local CPU does not provide is label accuracy on runtime telemetry (RQ1), and no arm in this study fixes that; escalation policy must be designed around the measured error rate, not around the rule-text benchmark.
+
+\textbf{Why unconstrained agents over-escalate.} The ReAct and Plan-and-Execute arms see the same benign windows an analyst would close without action: administrative scripts, update mechanisms, inventory tooling. Their FER of 79.2\%--91.7\% has a consistent failure shape in the cached traces: a benign window almost always contains at least one event that matches a known procedure example, and an agent rewarded for thorough investigation treats that match as a lead to pursue rather than as the base rate asserting itself. Benign triggers are the dominant false-positive class in human SOCs as well \cite{alahmadi2022falsepositives}; the agents reproduce the failure because nothing in the loop prices a false page. The gate prices it: escalation requires either local ambiguity ($\theta_3$) or chain-level evidence ($\theta_8$), and the price is fitted on calibration data with an explicit FER objective. Discipline comes from the budget, not from the model's judgment.
+
+\textbf{Setting $\theta_8$ by staffing budget.} The frontier in Table~\ref{tab:routing_frontier_t5} is a staffing dial. At $\theta_8^{*} = 0.575$, the system escalates 36.25\% of windows, holds benign FER at 0.1667, and recalls 0.5583 of malicious windows locally-plus-cascade; a small team that cannot absorb pages should operate at or above this point and accept the recall cost, because a missed attack inside a quiet queue is recoverable in hunting, while a flooded queue is not read at all. At $\theta_8 = 0.45$, escalation rises to 57.92\% of windows, recall to 0.7917, and benign FER to 0.3667; a team with Tier-1 capacity to absorb roughly one benign page per three windows can buy that recall. Below $\theta_8 = 0.35$ the frontier degenerates toward the unconstrained arms (FER 0.9333 at 90\% escalation) and the gate stops earning its place. We recommend fitting $\theta_8$ on local calibration data with the FER budget stated first and the recall floor second, as in our protocol, and re-fitting when the benign background changes --- new administrative tooling changes the benign distribution faster than attackers change theirs.
+
+\textbf{A deployment checklist implied by the measurements.} (i) Benchmark any candidate mapper on telemetry from your own estate before trusting its rule-text or CTI-prose score; expect a collapse of the size in Table~\ref{tab:domain_shift_t3} until shown otherwise. (ii) Fit escalation thresholds on a local calibration split with the FER budget stated first; do not ship a vendor default threshold. (iii) Keep window-size features out of the gate, and re-check FER across window-length quartiles after any change to log collection, because collection changes alter the benign background. (iv) Present mitigation rankings to analysts with more confidence than attack-graph edges; the elasticities in Table~\ref{tab:error_propagation_t4} say the graph is the fragile artifact. (v) If an agent is deployed, deploy it behind a gate with a turn budget; the $T{=}12$ arm shows that a larger budget buys recall and spends it without buying discipline.
+
+\textbf{Reading the cost numbers.} Token counts are the grid's recorded means per window, and they understate the operational difference in one way and overstate it in another. They understate it because an unconstrained agent's cost is incurred on every window, including the 50\% of the held-out split that is benign, while the cascade's 508.2-token mean is an average over a split in which only 36.25\% of windows were escalated at the selected operating point; per escalated window, the cascade spends more than the mean suggests, and per closed window it spends nothing. They overstate it because token prices fall and cached prompts amortize, so the durable quantity is the ratio, not the price: at the recorded means, one ReAct $T{=}6$ window costs the token budget of about ten cascade windows (4,990.9 vs.\ 508.2), and one ReAct $T{=}6$ Qwen subsample window costs about sixteen (8,110.8). A SOC processing host telemetry at enterprise volume makes this decision at the ratio level, and at that level the conclusion does not depend on any vendor's current price list. Latency points the same way: the two agent arms are the only arms whose mean latency exceeds four seconds per window, which at telemetry scale is a throughput constraint independent of cost.
+
+\textbf{What would change the conclusions.} Three extensions matter most. A mapper trained or adapted on telemetry rather than rule prose could move the RQ1 numbers; our result is about transferred mappers, not about the ceiling of telemetry-native models. A live analyst timing study would convert FER into minutes, the unit SOC managers budget in; we measure pages, not time (Section~\ref{sec:validity}). And production telemetry, with multi-thousand-host benign diversity, would test whether the Splunk-background FER generalizes; the emulation-range origin of both corpora bounds that claim today.
+
+\section{Threats to Validity, Licensing, and Ethical Considerations}
+\label{sec:validity}
+
+\subsection{Construct validity}
+
+Benign FER is measured against Tier-C windows drawn entirely from Splunk Attack Data background host captures (160 corpus windows; all 120 eval benign windows). These are real host background sessions containing security-relevant non-malicious activity, but they are one vendor's emulation-range background, not a sample of enterprise benign diversity; absolute FER values should be read as measurements on that background. ``Analyst pages'' are operationalized as escalated benign windows. No live human Tier-1 analyst timing trial was run; ground truth comes from the emulation harnesses' execution records and from the 2,375-rule SigmaHQ/ESCU SIEM benchmark, so we measure escalation counts, not analyst minutes or decision quality. Mitigation nDCG@3 is defined only on malicious windows, against strict STIX M1xxx gold sets.
+
+\subsection{Internal validity}
+
+Splits are campaign-disjoint (0 shared campaigns between \texttt{calib} and \texttt{eval}, Probe 2), thresholds are fitted on \texttt{calib} only, and the corpus shares 0 duplicate SHA-256 event hashes with the Sigma training data (Probe 3). Lexical overlap between gold technique names and rule text is measured (0.4437) rather than assumed away (Probe 1), and the masking ablation bounds its contribution to in-domain scores. The Stage-8 gate cannot consume window-size features (\texttt{FORBIDDEN\_WINDOW\_SIZE\_KEYS}, enforced in code and by contract test), and the quartile check in Figure~\ref{fig:sensitivity} confirms the routing result is not a size artifact. LLM outputs are replayed from a frozen cache (3,145 calls, Appendix~C), so the grid is deterministic; the cost is that results are pinned to the cached model revisions.
+
+\subsection{External validity}
+
+OTRF and Splunk captures originate from adversary-emulation ranges, not from multi-thousand-host production enterprises. Attack density per window is far higher than in production traffic, benign diversity is far lower, and both effects move absolute recall and FER. The claims we make across environments are relative: the ordering of arms on benign FER, the sign of the two elasticities, and the absence of a routing accuracy effect. Backbones are two hosted models (\texttt{gemini-3.5-flash-lite}, \texttt{qwen/qwen3.8-27b}); agent behavior, in particular over-escalation, may differ on other models, though the mechanism we identify --- no price on a false page inside the loop --- is architectural rather than model-specific. The two backbones we do run behave consistently on the headline comparison (cascade FER 0.1750 on Gemini, 0.1583 on Qwen; ReAct FER 0.9167 on Gemini at $T{=}6$ on the full split and 0.8000 on Qwen on the subsample), which supports reading over-escalation as a property of the unconstrained loop rather than of one vendor's model. Finally, the Sigma in-domain numbers are a 5-seed mean over a closed-set split in which test labels are required to appear in training (a stated limitation of the instrument, recorded in \texttt{artifacts/datasheet.json}); the closed-set filter flatters in-domain scores relative to an open-set deployment, which widens, rather than narrows, the measured domain gap.
+
+\subsection{Licensing}
+
+The corpus derives from OTRF Security Datasets (MIT License) \cite{otrf2023securitydatasets} and Splunk Attack Data and Splunk Security Content (Apache License 2.0) \cite{splunk2024attackdata,splunk2024securitycontent}. Reference corpora: SigmaHQ rules under the Detection Rule License (DRL) 1.1 \cite{sigmahq2024sigma}; MITRE TRAM and the ATT\&CK STIX data under Apache License 2.0 and the MITRE Terms of Use \cite{ctid2023tram,mitre2024attackstix}. Derived artifacts are redistributed only as windowed evaluation data consistent with these licenses, with upstream attribution preserved in \texttt{artifacts/corpus/datasheet.json}. The full per-corpus audit is in \texttt{docs/DATA\_AVAILABILITY\_ETHICS\_AND\_VALIDITY.md}.
+
+\subsection{Ethical considerations}
+
+All telemetry comes from lab and adversary-emulation ranges; no production enterprise data was collected and no human subjects were involved. Hostnames and usernames in the released corpus are anonymized tokens and addresses are range-internal: the released artifacts contain no real personally identifiable information, credentials, or production hostnames. The corpus repackages attack telemetry that the upstream projects already publish openly; this study adds windowing, labels, and evaluation code, and no new offensive capability.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Measured on real incident telemetry, local ATT\&CK mapping is a weak instrument: 38.9\% Top-1 on the rule text it was built for, 6.0\%--7.2\% on the runtime windows a SOC actually triages, with unsupervised mapping matching the best structured mapper inside overlapping intervals. That weakness propagates unevenly --- attack-graph reconstruction amplifies it ($\eta_{3\to7} = 1.1511$), strict STIX mitigation ranking buffers it ($\eta_{3\to9} = 0.7588$), and Stage-2 normalization quality does not gate it at all ($\Delta = 0.0$). Unconstrained LLM agents, evaluated on the same windows, escalate benign host sessions at SIEM-like rates (79.2\%--91.7\%) and recreate alert fatigue at higher unit cost. Bounded routing does not make any of these components more accurate --- on single-alert accuracy it is a null result ($p = 0.4292$) --- but it cuts benign false escalations 5.1x--5.6x against both the SIEM baseline and the unconstrained agents, at about 510 tokens per window, with thresholds fitted on calibration data under an explicit false-escalation budget. For triage automation, the escalation policy is the product. Accuracy claims should be made per input distribution, and routing claims should be made in pages and tokens, not in points of accuracy that the measurement does not support.
+
+\section*{CRediT authorship contribution statement}
+
+\textbf{Alvir Shahriar:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review and editing, Visualization.
+
+\section*{Declaration of competing interest}
+
+The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data and code availability}
+
+All code, the windowed corpus, the canonical result CSVs, the generated tables and figures, and the deterministic LLM cache ledger are available in the public repository: \url{https://github.com/Alvirwebd/CyberThreatAgent-Bench}. Every table and figure in this paper regenerates from the frozen CSVs and cache with zero API calls; \texttt{artifacts/manifest\_v5.json} records LF-normalized SHA-256 digests of the artifact tree. Upstream datasets remain under their original licenses (Section~\ref{sec:validity}).
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+
+During the preparation of this work the author used AI-assisted tools for drafting support, language editing, and code assistance in the preparation of the analysis scripts and manuscript text. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication. No AI tool is listed as an author, and no AI tool was used to generate or alter experimental data: all reported results are computed from the frozen evaluation artifacts described in the Data and code availability statement.
+
+\section*{Acknowledgements}
+
+The author thanks the maintainers of the OTRF Security Datasets, Splunk Attack Data and Security Content, SigmaHQ, and the MITRE Center for Threat-Informed Defense (TRAM) for publishing the open corpora this measurement study is built on.
+
+\appendix
+
+\section{Appendix A: Synthetic 48-incident pilot}
+\label{app:pilot}
+
+The architecture $\times$ backbone design was piloted on 48 synthetic incidents before the real-telemetry corpus existed. The pilot is retained for provenance only: its incidents are synthetic compositions, its benign class is not drawn from real host background activity, and none of its numbers are used in the main text. It is reported in Table~\ref{tab:pilot_a} for completeness and to document why the study moved to real telemetry --- pilot-era escalation behavior did not predict real-background behavior.
+
+\input{../artifacts/latex/appendix/table_a_pilot_grid.tex}
+
+\section{Appendix B: Sigma instrument validation and auxiliary stages}
+\label{app:sigma}
+
+Table~\ref{tab:sigma_scorecard_b} reports the 5-seed, $N = 2{,}530$ Sigma held-out scorecard used as the in-domain instrument in RQ1, together with the auxiliary pipeline stages (actor attribution, kill-chain sequencing, CVE retrieval, and chain-risk scoring) that are part of the reference implementation but are not on the four-stage main line evaluated in this paper. These components are validated as instruments; no main-text claim depends on them.
+
+\input{../artifacts/latex/appendix/table_b_sigma_scorecard.tex}
+
+\section{Appendix C: Deterministic cache replay ledger}
+\label{app:cache}
+
+Every LLM call behind the real-telemetry grid was cached at first execution and replayed deterministically thereafter. The ledger (\texttt{artifacts/cache\_key\_manifest.json}) lists 3,145 entries across 7 cache files under \texttt{ctab\_bench/cache/real\_grid/}, each with its SHA-256 prompt key, the SHA-256 of the exact prompt text, and the SHA-256 of its cache file. Table~\ref{tab:cache_loco_c} summarizes the ledger and the per-corpus leave-one-out sensitivity of the headline grid result. Reproduction command (zero API tokens): \texttt{python scripts/build\_cs\_publication\_suite.py \&\& python scripts/build\_cs\_figures.py \&\& pytest tests/test\_benchmark\_contracts.py -v}.
+
+\input{../artifacts/latex/appendix/table_c_cache_loco.tex}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}
