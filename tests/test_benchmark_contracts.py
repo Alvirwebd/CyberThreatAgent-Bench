@@ -590,3 +590,108 @@ def test_manifest_covers_all_artifacts():
             on_disk.add(str(fp.relative_to(ART)))
     missing = on_disk - listed
     assert missing == set(), f"Artifacts missing from manifest: {sorted(missing)[:10]}"
+
+
+# ---------------------------------------------------------------------------
+# Paper package integrity (paper/ -- Computers & Security submission)
+# ---------------------------------------------------------------------------
+
+PAPER = ROOT / "paper"
+
+
+def _paper_tex():
+    return (PAPER / "main.tex").read_text(encoding="utf-8")
+
+
+def test_paper_citations_resolve_and_all_bib_entries_cited():
+    """Every \\cite key in paper/main.tex must exist in paper/references.bib
+    and every bib entry must be cited (0 undefined citations)."""
+    tex = _paper_tex()
+    bib = (PAPER / "references.bib").read_text(encoding="utf-8")
+    bib_keys = set(re.findall(r"@\w+\{([^,]+),", bib))
+    cited = set()
+    for group in re.findall(r"\\cite\{([^}]*)\}", tex):
+        cited.update(k.strip() for k in group.split(","))
+    assert cited <= bib_keys, f"Undefined citations: {sorted(cited - bib_keys)}"
+    assert bib_keys <= cited, f"Uncited bib entries: {sorted(bib_keys - cited)}"
+
+
+def test_paper_refs_resolve():
+    """Every \\ref in main.tex must match a \\label in main.tex or in one of
+    the \\input'd artifact tables (0 undefined references)."""
+    tex = _paper_tex()
+    labels = set(re.findall(r"\\label\{([^}]*)\}", tex))
+    for rel in re.findall(r"\\input\{([^}]*)\}", tex):
+        p = (PAPER / rel).resolve()
+        if p.suffix == ".tex" and "artifacts" in str(p):
+            labels.update(re.findall(r"\\label\{([^}]*)\}", p.read_text(encoding="utf-8")))
+    refs = set(re.findall(r"\\ref\{([^}]*)\}", tex))
+    assert refs <= labels, f"Undefined references: {sorted(refs - labels)}"
+
+
+def test_paper_highlights_within_85_chars():
+    """Elsevier highlights: 4-5 bullets, each <= 85 characters incl. spaces."""
+    lines = [ln[2:].strip() for ln in (PAPER / "highlights.txt").read_text().splitlines()
+             if ln.startswith("- ")]
+    assert 4 <= len(lines) <= 5, f"Expected 4-5 highlights, found {len(lines)}"
+    for ln in lines:
+        assert len(ln) <= 85, f"Highlight is {len(ln)} chars (> 85): {ln}"
+
+
+def test_paper_no_q1_or_filler_words():
+    """Zero "Q1" wording and zero banned AI filler words anywhere in paper/."""
+    blob = ""
+    for f in sorted(PAPER.iterdir()):
+        if f.suffix in {".tex", ".txt", ".md", ".bib"}:
+            blob += f.read_text(encoding="utf-8") + "\n"
+    assert not re.search(r"\bQ1\b", blob), 'Found "Q1" wording in paper/'
+    for w in ["delve", "pivotal", "testament", "groundbreaking", "seamlessly"]:
+        assert not re.search(rf"\b{w}\b", blob, re.I), f'Found filler word "{w}" in paper/'
+
+
+def test_paper_numbers_match_canonical_csvs():
+    """Headline numbers in paper/main.tex must match the canonical CSVs."""
+    tex = _paper_tex()
+    ds = pd.read_csv(ART / "domain_shift_t3.csv")
+
+    def score(domain, mapper):
+        return float(ds[(ds.Domain == domain) & (ds.Mapper == mapper)].Score.iloc[0])
+
+    assert f"{score('Sigma Held-Out (5-Seed)', 'HierarchicalMapper') * 100:.1f}\\%" in tex
+    assert f"{score('OTRF Tier-B (Single-Tech)', 'HierarchicalMapper') * 100:.1f}\\%" in tex
+    assert f"{score('Splunk Tier-B (Single-Tech)', 'HierarchicalMapper') * 100:.1f}\\%" in tex
+
+    t4 = pd.read_csv(ART / "real_error_propagation_t4.csv")
+    comb = t4[t4.slice.str.startswith("Combined")].set_index("metric")
+    assert f"{float(comb.loc['Stage_Elasticity_3_to_7 (Graph)', 'value']):.4f}" in tex
+    assert f"{float(comb.loc['Stage_Elasticity_3_to_9 (Mitigation)', 'value']):.4f}" in tex
+    assert (t4[t4.metric.str.startswith("Delta_Oracle")].value == 0.0).all()
+
+    t6 = pd.read_csv(ART / "real_grid_summary_t6.csv").set_index(["cell_id", "model"])
+    fer_siem = float(t6.loc[("cell0_siem", "sigmahq_2375"), "benign_fer"])
+    fer_cg = float(t6.loc[("cell2_cascade", "gemini-3.5-flash-lite"), "benign_fer"])
+    fer_cq = float(t6.loc[("cell2_cascade", "qwen/qwen3.8-27b"), "benign_fer"])
+    assert f"{fer_siem * 100:.1f}\\%" in tex
+    assert f"{fer_siem / fer_cg:.1f}x--{fer_siem / fer_cq:.1f}x" in tex
+
+    routing = pd.read_csv(ART / "hybrid_llm_routing.csv")
+    sel = routing[routing.is_selected_theta].iloc[0]
+    assert f"{float(sel.p_val_vs_full_llm):.4f}" in tex
+
+    probes = json.loads((ART / "corpus" / "leakage_probes.json").read_text())
+    assert f"{probes['probe_1_lexical_overlap_tech_names_in_sigma']:.4f}" in tex
+    assert probes["probe_2_calib_eval_shared_campaigns"] == 0
+    assert probes["probe_3_duplicate_sha256_sigma_vs_corpus"] == 0
+
+    cache = json.loads((ART / "cache_key_manifest.json").read_text())
+    assert f"{int(cache['total_entries']):,}" in tex
+
+
+def test_paper_verify_script_passes():
+    """The standalone paper verifier must exit 0 (it recomputes every check
+    from the canonical data files)."""
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "verify_paper_build.py")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-500:]
