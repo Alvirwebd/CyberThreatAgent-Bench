@@ -135,7 +135,9 @@ def test_tram_bootstrap_corpus_integrity():
     assert df["attack_id"].nunique() >= 40, f"Expected >= 40 techniques, got {df['attack_id'].nunique()}"
 
 def test_agentic_eval_and_manifest_contracts():
-    csv_path = ROOT / "artifacts" / "agent_vs_pipeline_eval.csv"
+    # The 48-incident pilot eval now lives under artifacts/appendix_pilot/
+    # (Appendix A); the real-telemetry grid is covered by the W4 contracts.
+    csv_path = ROOT / "artifacts" / "appendix_pilot" / "agent_vs_pipeline_eval.csv"
     assert csv_path.exists(), f"Missing agent evaluation CSV: {csv_path}"
 
     df = pd.read_csv(csv_path)
@@ -422,8 +424,169 @@ def test_latex_tabular_column_counts():
             if s in (r"\toprule", r"\midrule", r"\bottomrule") or s.startswith(r"\multicolumn"):
                 continue
             if r"\\" in s:
-                # Count unescaped '&' before '\\'
+                # Effective column count before '\\', honouring \multicolumn spans
                 body = s.split(r"\\")[0]
-                n_amps = len(re.findall(r"(?<!\\)&", body))
-                assert n_amps == expected_amps, \
-                    f"{tex.name}:{lineno} has {n_amps} '&' (expected {expected_amps} for {n_cols} cols): {s}"
+                eff = _effective_cols(body)
+                assert eff == n_cols, \
+                    f"{tex.name}:{lineno} has {eff} effective cols (expected {n_cols}): {s}"
+
+
+# =============================================================================
+# Week 4 Contracts -- Real-Telemetry Computers & Security Benchmark
+# =============================================================================
+ART = ROOT / "artifacts"
+
+
+def test_real_corpus_contracts():
+    """incidents.csv: 715 windows, campaign-disjoint splits, >=120s gap guard,
+    0 duplicate SHA-256 vs Sigma train (recorded leakage probes)."""
+    inc = pd.read_csv(ART / "corpus" / "incidents.csv")
+    assert len(inc) == 715, f"Expected 715 windows, got {len(inc)}"
+    assert int(inc["n_events"].sum()) == 13515
+    calib = set(inc.loc[inc.split == "calib", "campaign_id"])
+    eval_ = set(inc.loc[inc.split == "eval", "campaign_id"])
+    assert len(calib & eval_) == 0, "campaign_id shared between calib and eval"
+    probes = json.loads((ART / "corpus" / "leakage_probes.json").read_text(encoding="utf-8"))
+    assert probes["min_within_capture_attack_benign_gap_seconds"] >= 120.0
+    assert probes["probe_2_calib_eval_shared_campaigns"] == 0
+    assert probes["probe_3_duplicate_sha256_sigma_vs_corpus"] == 0
+    tier_c = inc[inc.tier == "Tier-C"]
+    assert len(tier_c) == 160
+    assert bool(tier_c["has_sec_relevant_noise"].all()), \
+        "Tier-C must be 100% security-relevant non-malicious events"
+
+
+def test_forbidden_window_size_guard_active():
+    """FORBIDDEN_WINDOW_SIZE_KEYS guard must be live in ctab/risk.py and used
+    by the cascade path in ctab/cascade.py."""
+    from ctab.risk import (FORBIDDEN_WINDOW_SIZE_KEYS, assert_no_window_size_confounds,
+                           gate_stage8_escalation)
+    assert "n_events" in FORBIDDEN_WINDOW_SIZE_KEYS
+    with pytest.raises(ValueError):
+        assert_no_window_size_confounds({"n_events": 12, "max_top1_conf": 0.5})
+    with pytest.raises(ValueError):
+        gate_stage8_escalation({"n_events": 12})
+    cascade_src = (ROOT / "ctab" / "cascade.py").read_text(encoding="utf-8")
+    assert "gate_stage8_escalation" in cascade_src
+
+
+def test_real_grid_contracts():
+    """real_grid_per_incident.csv: exactly 1,600 rows (6x240 + 2x80), no NaNs
+    in required metrics, no synthetic fallback latencies. mitigation_ndcg3 is
+    structurally undefined for benign windows and must be NaN exactly there."""
+    g = pd.read_csv(ART / "real_grid_per_incident.csv")
+    assert len(g) == 1600, f"Expected 1,600 rows, got {len(g)}"
+    counts = g.groupby(["cell_id", "model"]).size().tolist()
+    assert sorted(counts) == [80, 80, 240, 240, 240, 240, 240, 240]
+    required = [c for c in g.columns if c != "mitigation_ndcg3"]
+    assert int(g[required].isna().sum().sum()) == 0, "NaNs in required grid metrics"
+    assert bool(g.loc[g.is_malicious == 0, "mitigation_ndcg3"].isna().all())
+    assert bool(g.loc[g.is_malicious == 1, "mitigation_ndcg3"].notna().all())
+    assert int((g["latency_ms"] == 2500.0).sum()) == 0, "Synthetic fallback latencies found"
+
+
+def _tabular_blocks(tex):
+    return re.findall(r"\\begin\{tabular\}\{([^}]+)\}(.*?)\\end\{tabular\}", tex, re.S)
+
+
+def _effective_cols(row):
+    total = 0
+    for cell in re.split(r"(?<!\\)&", row):
+        m = re.search(r"\\multicolumn\{(\d+)\}", cell)
+        total += int(m.group(1)) if m else 1
+    return total
+
+
+def test_cs_latex_suite_contracts():
+    """All Table T1-T7 and appendix .tex files: exact column counts per tabular
+    block, 0 unescaped ATT&CK, 0 unescaped underscores inside texttt."""
+    required = ["table_t1_corpus_datasheet.tex", "table_t3_domain_shift.tex",
+                "table_t4_error_propagation.tex", "table_t5_routing_frontier.tex",
+                "table_t6_architecture_grid.tex", "table_t7_siem_comparison.tex"]
+    for name in required:
+        assert (ART / "latex" / name).exists(), f"Missing {name}"
+    for name in ["table_a_pilot_grid.tex", "table_b_sigma_scorecard.tex",
+                 "table_c_cache_loco.tex"]:
+        assert (ART / "latex" / "appendix" / name).exists(), f"Missing appendix {name}"
+    for tex_path in sorted((ART / "latex").rglob("*.tex")):
+        tex = tex_path.read_text(encoding="utf-8")
+        assert len(re.findall(r"(?<!\\)ATT&CK", tex)) == 0, f"Unescaped ATT&CK in {tex_path.name}"
+        bad = re.findall(r"\\texttt\{[^}]*(?<!\\)_[^}]*\}", tex)
+        assert len(bad) == 0, f"Unescaped underscore in texttt in {tex_path.name}: {bad}"
+        for spec, block in _tabular_blocks(tex):
+            spec_clean = re.sub(r"@\{[^}]*\}", "", spec)
+            n_cols = len(re.findall(r"[lcrp]", spec_clean))
+            for line in block.splitlines():
+                s = line.strip()
+                if not s or s.startswith("%") or "\\" not in s:
+                    continue
+                if s in (r"\toprule", r"\midrule", r"\bottomrule"):
+                    continue
+                row = s.split(r"\\")[0]
+                eff = _effective_cols(row)
+                assert eff == n_cols, \
+                    f"{tex_path.name}: row has {eff} cols, tabular spec has {n_cols}: {s[:80]}"
+
+
+def test_no_q1_labels_repo_wide():
+    """Zero 'Q1' self-labels in repo text files (excluding .git, third-party
+    snapshot/cache data under ctab_bench/, and this test file itself)."""
+    pattern = re.compile(r"\b[Q]1\b")
+    offenders = []
+    for ext in ("*.md", "*.tex", "*.py", "*.txt"):
+        for fp in ROOT.rglob(ext):
+            rel = fp.relative_to(ROOT)
+            if rel.parts[0] in (".git", "ctab_bench"):
+                continue
+            if fp == Path(__file__):
+                continue
+            try:
+                txt = fp.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if pattern.search(txt):
+                offenders.append(str(rel))
+    assert offenders == [], f"'Q1' labels found in: {offenders}"
+
+
+def test_cs_numbers_reconcile_across_csv_tex_readme():
+    """Exact numerical reconciliation: real_grid_summary_t6.csv <->
+    table_t6_architecture_grid.tex <-> README.md; routing frontier and error
+    propagation values must appear in their tables and in README.md."""
+    t6sum = pd.read_csv(ART / "real_grid_summary_t6.csv")
+    tex6 = (ART / "latex" / "table_t6_architecture_grid.tex").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for _, r in t6sum.iterrows():
+        for col in ["malicious_recall", "benign_fer", "technique_f1", "mitigation_ndcg3"]:
+            assert f"{float(r[col]):.3f}" in tex6, \
+                f"T6 tex missing {col}={float(r[col]):.3f} for {r.cell_id}/{r.model}"
+        assert f"{float(r.technique_f1):.3f}" in readme
+        assert f"{float(r.mitigation_ndcg3):.3f}" in readme
+    t5df = pd.read_csv(ART / "real_routing_frontier_t5.csv")
+    tex5 = (ART / "latex" / "table_t5_routing_frontier.tex").read_text(encoding="utf-8")
+    star = t5df[t5df.is_calib_selected == 1].iloc[0]
+    assert f"{float(star.theta_8):.3f}" in tex5 and f"{float(star.theta_8):.3f}" in readme
+    for _, r in t5df.iterrows():
+        assert f"{float(r.escalation_rate_pct):.2f}" in tex5
+    t4df = pd.read_csv(ART / "real_error_propagation_t4.csv")
+    tex4 = (ART / "latex" / "table_t4_error_propagation.tex").read_text(encoding="utf-8")
+    for _, r in t4df.iterrows():
+        assert f"{float(r.value):.4f}" in tex4, f"T4 tex missing {r.metric}={r.value}"
+    comb = t4df[t4df.slice == "Combined (Tier-A Eval + Tier-B)"].set_index("metric")
+    eta37 = float(comb.loc["Stage_Elasticity_3_to_7 (Graph)", "value"])
+    eta39 = float(comb.loc["Stage_Elasticity_3_to_9 (Mitigation)", "value"])
+    assert f"{eta37:.4f}" in readme and f"{eta39:.4f}" in readme
+
+
+def test_manifest_covers_all_artifacts():
+    """manifest_v5.json artifact_sha256 must list every artifact file on disk
+    (except the manifest itself) -- 100% coverage, hashes verified by
+    test_manifest_sha256_matches_files."""
+    manifest = json.loads((ART / "manifest_v5.json").read_text(encoding="utf-8"))
+    listed = set(manifest.get("artifact_sha256", {}).keys())
+    on_disk = set()
+    for fp in ART.rglob("*"):
+        if fp.is_file() and fp.name != "manifest_v5.json":
+            on_disk.add(str(fp.relative_to(ART)))
+    missing = on_disk - listed
+    assert missing == set(), f"Artifacts missing from manifest: {sorted(missing)[:10]}"

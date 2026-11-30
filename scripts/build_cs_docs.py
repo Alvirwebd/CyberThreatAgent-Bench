@@ -130,6 +130,8 @@ Held-out `eval`, N = 240 windows (120 Tier-A malicious + 120 Tier-C benign), plu
 | Confidence Cascade × Qwen | {int(CASC_Q.n_eval)} | {float(CASC_Q.malicious_recall):.3f} | {float(CASC_Q.benign_fer):.3f} | {float(CASC_Q.technique_f1):.3f} | {float(CASC_Q.mitigation_ndcg3):.3f} | {float(CASC_Q.tokens_mean):,.0f} |
 | Plan-and-Execute × Gemini | {int(PNE_R.n_eval)} | {float(PNE_R.malicious_recall):.3f} | {float(PNE_R.benign_fer):.3f} | {float(PNE_R.technique_f1):.3f} | {float(PNE_R.mitigation_ndcg3):.3f} | {float(PNE_R.tokens_mean):,.0f} |
 | Autonomous ReAct T=6 × Gemini | {int(REACT_R.n_eval)} | {float(REACT_R.malicious_recall):.3f} | {float(REACT_R.benign_fer):.3f} | {float(REACT_R.technique_f1):.3f} | {float(REACT_R.mitigation_ndcg3):.3f} | {float(REACT_R.tokens_mean):,.0f} |
+| ReAct T=6 × Qwen (robustness subsample) | {int(row('cell5_react6_sub40').n_eval)} | {float(row('cell5_react6_sub40').malicious_recall):.3f} | {float(row('cell5_react6_sub40').benign_fer):.3f} | {float(row('cell5_react6_sub40').technique_f1):.3f} | {float(row('cell5_react6_sub40').mitigation_ndcg3):.3f} | {float(row('cell5_react6_sub40').tokens_mean):,.0f} |
+| ReAct T=12 × Gemini (robustness subsample) | {int(row('cell5_react12_sub40').n_eval)} | {float(row('cell5_react12_sub40').malicious_recall):.3f} | {float(row('cell5_react12_sub40').benign_fer):.3f} | {float(row('cell5_react12_sub40').technique_f1):.3f} | {float(row('cell5_react12_sub40').mitigation_ndcg3):.3f} | {float(row('cell5_react12_sub40').tokens_mean):,.0f} |
 
 ## Matched-Budget Routing Frontier (Table T5)
 

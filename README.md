@@ -53,6 +53,8 @@ Held-out `eval`, N = 240 windows (120 Tier-A malicious + 120 Tier-C benign), plu
 | Confidence Cascade × Qwen | 240 | 0.500 | 0.158 | 0.108 | 0.432 | 523 |
 | Plan-and-Execute × Gemini | 240 | 0.842 | 0.792 | 0.093 | 0.517 | 2,328 |
 | Autonomous ReAct T=6 × Gemini | 240 | 0.900 | 0.917 | 0.108 | 0.447 | 4,991 |
+| ReAct T=6 × Qwen (robustness subsample) | 80 | 0.675 | 0.800 | 0.074 | 0.275 | 8,111 |
+| ReAct T=12 × Gemini (robustness subsample) | 80 | 0.925 | 0.875 | 0.098 | 0.373 | 5,052 |
 
 ## Matched-Budget Routing Frontier (Table T5)
 
