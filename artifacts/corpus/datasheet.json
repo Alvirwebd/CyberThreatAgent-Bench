@@ -1,0 +1,64 @@
+{
+  "per_corpus_table_t1": [
+    {
+      "corpus": "OTRF-Security-Datasets",
+      "license": "MIT",
+      "campaigns": 72,
+      "hosts": 16,
+      "events": 4888,
+      "tier_a_ge3": 63,
+      "tier_a_2": 2,
+      "tier_b": 83,
+      "tier_c": 0,
+      "med_iqr_events": "35 [35, 35]",
+      "calib_eval": "42 / 106"
+    },
+    {
+      "corpus": "Splunk-Attack-Data",
+      "license": "Apache-2.0",
+      "campaigns": 99,
+      "hosts": 111,
+      "events": 8627,
+      "tier_a_ge3": 25,
+      "tier_a_2": 65,
+      "tier_b": 317,
+      "tier_c": 160,
+      "med_iqr_events": "6 [2, 35]",
+      "calib_eval": "106 / 461"
+    }
+  ],
+  "per_tier_stats": [
+    {
+      "tier": "Tier-A",
+      "windows": 155,
+      "events": 3606,
+      "med_iqr_events": "35 [6, 35]",
+      "sec_noise_pct": 45.8
+    },
+    {
+      "tier": "Tier-B",
+      "windows": 400,
+      "events": 9178,
+      "med_iqr_events": "35 [2, 35]",
+      "sec_noise_pct": 48.0
+    },
+    {
+      "tier": "Tier-C",
+      "windows": 160,
+      "events": 731,
+      "med_iqr_events": "5 [3, 6]",
+      "sec_noise_pct": 100.0
+    }
+  ],
+  "leakage_probes": {
+    "probe_1_lexical_overlap_tech_names_in_sigma": 0.4437,
+    "probe_1_masked_name_sensitivity_n": 150,
+    "probe_1_top1_unmasked": 0.2333,
+    "probe_1_top1_masked": 0.1133,
+    "probe_1_masked_delta": -0.12,
+    "probe_2_shared_capture_hosts_malicious_vs_benign": 6,
+    "min_within_capture_attack_benign_gap_seconds": 141.9,
+    "probe_2_calib_eval_shared_campaigns": 0,
+    "probe_3_duplicate_sha256_sigma_vs_corpus": 0
+  }
+}

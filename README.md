@@ -193,6 +193,12 @@ Evaluated on $n=200$ held-out test alerts with `HybridLLMCascade` paired with ch
 
 ---
 
+## ⚠️ Threats to Validity
+
+- **Authoritative Execution Harnesses vs. Manual Human Annotation:** Manual human annotation of raw telemetry windows is skipped in favor of authoritative execution-harness ground truth from [OTRF/Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT) and [Splunk Attack Data](https://github.com/splunk/attack_data) joined with [Splunk Security Content (ESCU)](https://github.com/splunk/security_content) (Apache-2.0), paired with a 2,375-rule SigmaHQ/ESCU SIEM baseline (`scripts/run_siem_baseline.py`). While execution harnesses eliminate subjective inter-annotator drift on low-level Sysmon/Windows Event logs, unlabelled background noise within attack captures is mitigated by strict `(host, user_context, timestamp)` segmentation and a mandatory $\ge 120\text{s}$ within-capture attack-to-benign temporal separation guard (`artifacts/corpus/leakage_probes.json`).
+
+---
+
 ## 📖 Citation
 
 If you use CyberThreatAgent-Bench in your research or wish to reference this work, please cite:

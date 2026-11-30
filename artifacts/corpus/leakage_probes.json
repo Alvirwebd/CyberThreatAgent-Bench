@@ -1,0 +1,11 @@
+{
+  "probe_1_lexical_overlap_tech_names_in_sigma": 0.4437,
+  "probe_1_masked_name_sensitivity_n": 150,
+  "probe_1_top1_unmasked": 0.2333,
+  "probe_1_top1_masked": 0.1133,
+  "probe_1_masked_delta": -0.12,
+  "probe_2_shared_capture_hosts_malicious_vs_benign": 6,
+  "min_within_capture_attack_benign_gap_seconds": 141.9,
+  "probe_2_calib_eval_shared_campaigns": 0,
+  "probe_3_duplicate_sha256_sigma_vs_corpus": 0
+}

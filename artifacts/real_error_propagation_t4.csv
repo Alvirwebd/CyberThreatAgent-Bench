@@ -1,0 +1,22 @@
+slice,n_windows,n_campaigns,metric,value,ci95_low,ci95_high,interpretation
+Combined (Tier-A Eval + Tier-B),520,149,Delta_Oracle_S2_to_S3_TechF1,0.0,0.0,0.0,Causal recovery in Stage 3 Tech F1 under Oracle S2 decoding
+Combined (Tier-A Eval + Tier-B),520,149,Delta_Oracle_S2_to_S9_MitNDCG3,0.0,0.0,0.0,Downstream M1xxx mitigation recovery under Oracle S2 decoding
+Combined (Tier-A Eval + Tier-B),520,149,P(S3_error|S2_error),0.9905,0.9646,1.0,Conditional Stage 3 failure rate under Stage 2 IOC/CLI error
+Combined (Tier-A Eval + Tier-B),520,149,P(S3_error|S2_clean),0.9871,0.9698,1.0,Baseline Stage 3 failure rate under clean Stage 2 extraction
+Combined (Tier-A Eval + Tier-B),520,149,Risk_Ratio_S2_to_S3,1.0035,0.9802,1.0181,Relative risk of Stage 3 failure given Stage 2 extraction error
+Combined (Tier-A Eval + Tier-B),520,149,Stage_Elasticity_3_to_7 (Graph),1.1511,1.0646,1.2398,"Stage 3->7 graph edge elasticity (eta > 1 amplification, <= 1 buffering)"
+Combined (Tier-A Eval + Tier-B),520,149,Stage_Elasticity_3_to_9 (Mitigation),0.7588,0.6338,0.8535,"Stage 3->9 mitigation elasticity (eta > 1 amplification, <= 1 buffering)"
+Tier-A Eval (Multi-Tech),120,30,Delta_Oracle_S2_to_S3_TechF1,0.0,0.0,0.0,Causal recovery in Stage 3 Tech F1 under Oracle S2 decoding
+Tier-A Eval (Multi-Tech),120,30,Delta_Oracle_S2_to_S9_MitNDCG3,0.0,0.0,0.0,Downstream M1xxx mitigation recovery under Oracle S2 decoding
+Tier-A Eval (Multi-Tech),120,30,P(S3_error|S2_error),1.0,1.0,1.0,Conditional Stage 3 failure rate under Stage 2 IOC/CLI error
+Tier-A Eval (Multi-Tech),120,30,P(S3_error|S2_clean),0.9857,0.9571,1.0,Baseline Stage 3 failure rate under clean Stage 2 extraction
+Tier-A Eval (Multi-Tech),120,30,Risk_Ratio_S2_to_S3,1.0145,1.0,1.0448,Relative risk of Stage 3 failure given Stage 2 extraction error
+Tier-A Eval (Multi-Tech),120,30,Stage_Elasticity_3_to_7 (Graph),1.1943,1.0757,1.3093,"Stage 3->7 graph edge elasticity (eta > 1 amplification, <= 1 buffering)"
+Tier-A Eval (Multi-Tech),120,30,Stage_Elasticity_3_to_9 (Mitigation),0.487,0.3455,0.6371,"Stage 3->9 mitigation elasticity (eta > 1 amplification, <= 1 buffering)"
+Tier-B (Single-Tech),400,129,Delta_Oracle_S2_to_S3_TechF1,0.0,0.0,0.0,Causal recovery in Stage 3 Tech F1 under Oracle S2 decoding
+Tier-B (Single-Tech),400,129,Delta_Oracle_S2_to_S9_MitNDCG3,0.0,0.0,0.0,Downstream M1xxx mitigation recovery under Oracle S2 decoding
+Tier-B (Single-Tech),400,129,P(S3_error|S2_error),0.9876,0.9375,1.0,Conditional Stage 3 failure rate under Stage 2 IOC/CLI error
+Tier-B (Single-Tech),400,129,P(S3_error|S2_clean),0.9874,0.9657,1.0,Baseline Stage 3 failure rate under clean Stage 2 extraction
+Tier-B (Single-Tech),400,129,Risk_Ratio_S2_to_S3,1.0001,0.9585,1.0175,Relative risk of Stage 3 failure given Stage 2 extraction error
+Tier-B (Single-Tech),400,129,Stage_Elasticity_3_to_7 (Graph),1.0866,1.022,1.1776,"Stage 3->7 graph edge elasticity (eta > 1 amplification, <= 1 buffering)"
+Tier-B (Single-Tech),400,129,Stage_Elasticity_3_to_9 (Mitigation),0.8243,0.7055,0.9038,"Stage 3->9 mitigation elasticity (eta > 1 amplification, <= 1 buffering)"
