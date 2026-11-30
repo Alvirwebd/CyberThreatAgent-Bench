@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{\textbf{Table T6: Primary Real-Telemetry Architecture $\times$ Backbone Grid (held-out \texttt{eval}, campaign-disjoint).} Full arms run on $N = 240$ windows (120 Tier-A malicious + 120 Tier-C benign); robustness arms run on the $N = 80$ stratified subsample. CIs are campaign-clustered 95\% intervals. $p$-values are paired McNemar tests on per-window correctness vs. the two reference arms, Holm--Bonferroni adjusted within this table's family (stored in \texttt{artifacts/real\_grid\_summary\_t6.csv} and independently recomputed from \texttt{artifacts/real\_grid\_per\_incident.csv} by the generator). The bounded cascades cut benign false escalations from 89.2\% (SIEM) to 15.8--17.5\% at 508 mean tokens/window vs. 2,328 (Plan-and-Execute) and 4,991 (ReAct) --- an operational cost/fatigue result, not an accuracy-superiority claim (Claim C3).}
+\label{tab:architecture_grid_t6}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\textbf{Arm} & \textbf{$N$} & \textbf{Recall [95\% CI]} & \textbf{Benign FER [95\% CI]} & \textbf{Accuracy [95\% CI]} & \textbf{Tech F1} & \textbf{Mit nDCG@3 [95\% CI]} & \textbf{Latency (ms)} & \textbf{Tokens} & \textbf{$p_{\mathrm{Holm}}$ vs Local} & \textbf{$p_{\mathrm{Holm}}$ vs SIEM} \\
+\midrule
+Open-Source SIEM (SigmaHQ 2,375) & 240 & 0.808 [0.687, 0.905] & 0.892 [0.708, 1.000] & 0.458 [0.318, 0.623] & 0.086 & 0.216 [0.154, 0.280] & 36.1 & 0 & 2.00$\times 10^{-6}$ & --- \\
+Local-Only 4-Stage & 240 & 0.558 [0.412, 0.707] & 0.167 [0.082, 0.326] & 0.696 [0.547, 0.803] & 0.081 & 0.422 [0.311, 0.509] & 997.0 & 0 & --- & 2.00$\times 10^{-6}$ \\
+Confidence Cascade $\times$ Gemini & 240 & 0.492 [0.388, 0.604] & 0.175 [0.085, 0.338] & 0.658 [0.531, 0.754] & 0.110 & 0.444 [0.322, 0.542] & 2,574.4 & 508 & 0.067 & 2.06$\times 10^{-4}$ \\
+Confidence Cascade $\times$ Qwen & 240 & 0.500 [0.407, 0.610] & 0.158 [0.070, 0.312] & 0.671 [0.554, 0.767] & 0.108 & 0.432 [0.305, 0.542] & 1,640.7 & 523 & 0.146 & 6.90$\times 10^{-5}$ \\
+Plan-and-Execute $\times$ Gemini & 240 & 0.842 [0.754, 0.922] & 0.792 [0.691, 0.882] & 0.525 [0.395, 0.678] & 0.093 & 0.517 [0.416, 0.610] & 3,626.2 & 2,328 & 0.004 & 0.322 \\
+Autonomous ReAct T=6 $\times$ Gemini & 240 & 0.900 [0.828, 0.962] & 0.917 [0.827, 0.973] & 0.492 [0.344, 0.668] & 0.108 & 0.447 [0.363, 0.534] & 4,320.0 & 4,991 & 3.47$\times 10^{-4}$ & 0.714 \\
+ReAct T=6 $\times$ Qwen (robustness) & 80 & 0.675 [0.487, 0.833] & 0.800 [0.571, 0.967] & 0.438 [0.284, 0.603] & 0.074 & 0.275 [0.181, 0.380] & 4,891.4 & 8,111 & 0.004 & 1.000 \\
+ReAct T=12 $\times$ Gemini (robustness) & 80 & 0.925 [0.837, 1.000] & 0.875 [0.731, 0.960] & 0.525 [0.371, 0.714] & 0.098 & 0.373 [0.272, 0.485] & 4,505.9 & 5,052 & 0.119 & 0.714 \\
+\bottomrule
+\end{tabular}
+\end{table*}

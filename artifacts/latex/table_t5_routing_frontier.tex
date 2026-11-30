@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Table T5: Matched-Budget Routing Frontier on Held-Out Real Telemetry ($N = 240$ eval windows: 120 Tier-A malicious + 120 Tier-C benign).} Single Global Threshold vs.\ Per-Stage Gate swept over the Stage-8 invariant gate $\theta_8 \in [0.25, 0.75]$. $\theta_8^{*}$ marks the \texttt{calib}-selected operating point; $^{\dagger}$ marks the high-recall point $\theta_8 = 0.45$. Recall and Benign FER carry Wilson 95\% CIs. Routing is \emph{not} accuracy-superior (paired McNemar vs.\ standalone on the $n = 200$ alert study, $p = 0.43$); what bounded routing buys is false-escalation suppression at fixed budget (Table T6, Figure F4). Source: \texttt{artifacts/real\_routing\_frontier\_t5.csv}.}
+\label{tab:routing_frontier_t5}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Gate Mode} & \textbf{$\theta_3$} & \textbf{$\theta_8$} & \textbf{Esc. \%} & \textbf{Recall [95\% CI]} & \textbf{Benign FER [95\% CI]} & \textbf{Tech F1} & \textbf{$p_{50}$ (ms)} & \textbf{$p_{95}$ (ms)} & \textbf{Tokens} \\
+\midrule
+Single Global & 0.00 & 0.250  & 97.50 & 0.983 [0.941, 0.995] & 0.967 [0.917, 0.987] & 0.1102 & 595.8 & 12494.9 & 497.6 \\
+Single Global & 0.00 & 0.350  & 85.83 & 0.858 [0.785, 0.910] & 0.858 [0.785, 0.910] & 0.1102 & 464.7 & 12494.9 & 465.7 \\
+Single Global & 0.00 & 0.450$^{\dagger}$  & 53.33 & 0.775 [0.692, 0.841] & 0.292 [0.218, 0.378] & 0.1102 & 444.9 & 12494.9 & 453.2 \\
+Single Global & 0.00 & 0.550  & 32.50 & 0.542 [0.453, 0.628] & 0.108 [0.064, 0.177] & 0.1102 & 444.9 & 12494.9 & 453.2 \\
+Single Global & 0.00 & 0.575  & 31.25 & 0.533 [0.444, 0.620] & 0.092 [0.052, 0.157] & 0.1102 & 444.5 & 12358.8 & 419.7 \\
+Single Global & 0.00 & 0.650  & 19.58 & 0.342 [0.263, 0.430] & 0.050 [0.023, 0.105] & 0.1102 & 442.0 & 6261.4 & 190.8 \\
+Single Global & 0.00 & 0.750  & 0.00 & 0.000 [0.000, 0.031] & 0.000 [0.000, 0.031] & 0.1102 & 440.9 & 2610.8 & 0.0 \\
+Per-Stage Gate & 0.05 & 0.250  & 98.75 & 0.983 [0.941, 0.995] & 0.992 [0.954, 0.999] & 0.1102 & 660.8 & 12494.9 & 506.0 \\
+Per-Stage Gate & 0.05 & 0.350  & 90.00 & 0.867 [0.794, 0.916] & 0.933 [0.874, 0.966] & 0.1102 & 595.8 & 12494.9 & 500.4 \\
+Per-Stage Gate & 0.05 & 0.450$^{\dagger}$  & 57.92 & 0.792 [0.711, 0.855] & 0.367 [0.286, 0.456] & 0.1102 & 454.7 & 12494.9 & 489.7 \\
+Per-Stage Gate & 0.05 & 0.550  & 37.08 & 0.558 [0.469, 0.644] & 0.183 [0.124, 0.262] & 0.1102 & 454.7 & 12494.9 & 489.7 \\
+Per-Stage Gate & 0.05 & 0.575 $\theta_8^{*}$ & 36.25 & 0.558 [0.469, 0.644] & 0.167 [0.111, 0.243] & 0.1102 & 448.7 & 12494.9 & 487.4 \\
+Per-Stage Gate & 0.05 & 0.650  & 28.33 & 0.425 [0.340, 0.514] & 0.142 [0.090, 0.215] & 0.1102 & 444.6 & 12494.9 & 432.7 \\
+Per-Stage Gate & 0.05 & 0.750  & 8.75 & 0.083 [0.046, 0.147] & 0.092 [0.052, 0.157] & 0.1102 & 444.0 & 3963.0 & 241.9 \\
+\bottomrule
+\end{tabular}
+\end{table*}

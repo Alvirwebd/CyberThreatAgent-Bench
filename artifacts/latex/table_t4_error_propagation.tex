@@ -1,0 +1,35 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Table T4: Real-Telemetry Error Propagation and Stage Elasticity (Claim C2, $N = 520$ windows, 149 campaigns).} Oracle Stage-2 (Base64/CLI normalisation) recovery is an honest null on both Stage-3 Technique F1 and Stage-9 mitigation nDCG@3 ($\Delta = 0.0$), and the conditional risk ratio $RR_{2\to3} \approx 1$ shows Stage-3 failure is essentially independent of Stage-2 extraction error on real windows. Downstream, attack-graph edge reconstruction \emph{amplifies} Stage-3 error super-linearly ($\eta_{3\to7} > 1$), while strict STIX M1xxx mitigation ranking structurally \emph{buffers} it ($\eta_{3\to9} < 1$). CIs are campaign-clustered 95\% intervals from \texttt{artifacts/real\_error\_propagation\_t4.csv}.}
+\label{tab:error_propagation_t4}
+\begin{tabular}{lrrlll}
+\toprule
+\textbf{Slice} & \textbf{$N$} & \textbf{Camp.} & \textbf{Metric} & \textbf{Value} & \textbf{95\% CI} \\
+\midrule
+Combined & 520 & 149 & $\Delta_{\mathrm{oracle}}$ S2$\to$S3 (Tech F1) & 0.0000 & [0.0000, 0.0000] \\
+Combined & 520 & 149 & $\Delta_{\mathrm{oracle}}$ S2$\to$S9 (Mit nDCG@3) & 0.0000 & [0.0000, 0.0000] \\
+Combined & 520 & 149 & $P(\mathrm{S3\,err} \mid \mathrm{S2\,err})$ & 0.9905 & [0.9646, 1.0000] \\
+Combined & 520 & 149 & $P(\mathrm{S3\,err} \mid \mathrm{S2\,clean})$ & 0.9871 & [0.9698, 1.0000] \\
+Combined & 520 & 149 & $RR_{2\to3}$ & 1.0035 & [0.9802, 1.0181] \\
+Combined & 520 & 149 & $\eta_{3\to7}$ (graph edges) & 1.1511 & [1.0646, 1.2398] \\
+Combined & 520 & 149 & $\eta_{3\to9}$ (mitigation) & 0.7588 & [0.6338, 0.8535] \\
+\midrule
+Tier-A Campaigns & 120 & 30 & $\Delta_{\mathrm{oracle}}$ S2$\to$S3 (Tech F1) & 0.0000 & [0.0000, 0.0000] \\
+Tier-A Campaigns & 120 & 30 & $\Delta_{\mathrm{oracle}}$ S2$\to$S9 (Mit nDCG@3) & 0.0000 & [0.0000, 0.0000] \\
+Tier-A Campaigns & 120 & 30 & $P(\mathrm{S3\,err} \mid \mathrm{S2\,err})$ & 1.0000 & [1.0000, 1.0000] \\
+Tier-A Campaigns & 120 & 30 & $P(\mathrm{S3\,err} \mid \mathrm{S2\,clean})$ & 0.9857 & [0.9571, 1.0000] \\
+Tier-A Campaigns & 120 & 30 & $RR_{2\to3}$ & 1.0145 & [1.0000, 1.0448] \\
+Tier-A Campaigns & 120 & 30 & $\eta_{3\to7}$ (graph edges) & 1.1943 & [1.0757, 1.3093] \\
+Tier-A Campaigns & 120 & 30 & $\eta_{3\to9}$ (mitigation) & 0.4870 & [0.3455, 0.6371] \\
+\midrule
+Tier-B & 400 & 129 & $\Delta_{\mathrm{oracle}}$ S2$\to$S3 (Tech F1) & 0.0000 & [0.0000, 0.0000] \\
+Tier-B & 400 & 129 & $\Delta_{\mathrm{oracle}}$ S2$\to$S9 (Mit nDCG@3) & 0.0000 & [0.0000, 0.0000] \\
+Tier-B & 400 & 129 & $P(\mathrm{S3\,err} \mid \mathrm{S2\,err})$ & 0.9876 & [0.9375, 1.0000] \\
+Tier-B & 400 & 129 & $P(\mathrm{S3\,err} \mid \mathrm{S2\,clean})$ & 0.9874 & [0.9657, 1.0000] \\
+Tier-B & 400 & 129 & $RR_{2\to3}$ & 1.0001 & [0.9585, 1.0175] \\
+Tier-B & 400 & 129 & $\eta_{3\to7}$ (graph edges) & 1.0866 & [1.0220, 1.1776] \\
+Tier-B & 400 & 129 & $\eta_{3\to9}$ (mitigation) & 0.8243 & [0.7055, 0.9038] \\
+\bottomrule
+\end{tabular}
+\end{table*}
