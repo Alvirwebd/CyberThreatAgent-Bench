@@ -1,7 +1,7 @@
 \begin{table*}[t]
 \centering
 \small
-\caption{\textbf{Table T1: Per-Corpus Real Multi-Step Incident Corpus Datasheet (Zero Synthetic Composition).} Windows are segmented strictly by \texttt{(host, user, timestamp)} and partitioned into campaign-disjoint \texttt{calib} and \texttt{eval} splits.}
+\caption{\textbf{Table T1: Real Multi-Step Incident Corpus Datasheet (zero synthetic composition).} Part of the study \textit{Escalate or Decide: Measuring Where Local ATT\&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing Actually Buys an Analyst}. Windows are segmented strictly by (host, user, timestamp) with a $\le$15~min window boundary and a $\ge$120~s within-capture attack-to-benign quiet-gap guard, and are partitioned into campaign-disjoint \texttt{calib} and \texttt{eval} splits (0 shared campaigns). Tier-A: multi-technique attack windows ($\ge$3 or exactly 2 gold techniques); Tier-B: single-technique windows; Tier-C: real benign background windows. All counts are computed from \texttt{artifacts/corpus/incidents.csv} (715 windows, 13,515 events).}
 \label{tab:corpus_t1}
 \begin{tabular}{llrrrrrrrrl}
 \toprule
@@ -10,7 +10,14 @@
 OTRF-Security-Datasets & MIT & 72 & 16 & 4,888 & 63 & 2 & 83 & 0 & 35 [35, 35] & 42 / 106 \\
 Splunk-Attack-Data & Apache-2.0 & 99 & 111 & 8,627 & 25 & 65 & 317 & 160 & 6 [2, 35] & 106 / 461 \\
 \midrule
-\textbf{Total} & MIT / Apache-2.0 & \textbf{171} & \textbf{126} & \textbf{13,515} & \textbf{88} & \textbf{67} & \textbf{400} & \textbf{160} & 12 [3, 35] & 148 / 567 \\
+\textbf{Total (real telemetry)} & MIT / Apache-2.0 & \textbf{171} & \textbf{126} & \textbf{13,515} & \textbf{88} & \textbf{67} & \textbf{400} & \textbf{160} & 12 [3, 35] & \textbf{148 / 567} \\
+\midrule
+\multicolumn{11}{l}{\textit{Reference corpora (instrument validation only; not real telemetry):}} \\
+SigmaHQ Rules (held-out, 5-seed) & DRL-1.1 & --- & --- & 2,530 rules & \multicolumn{4}{l}{248 closed-set technique labels} & --- & train / held-out \\
+MITRE TRAM (CTI prose) & Apache-2.0 & --- & --- & 1,500 / 163 sentences & \multicolumn{4}{l}{50 closed-set technique labels} & --- & --- \\
 \bottomrule
 \end{tabular}
+\vspace{2pt}
+
+\noindent\footnotesize\textit{Leakage probes} (from \texttt{artifacts/corpus/leakage\_probes.json}): Probe~1 (lexical overlap): 0.4437 of gold technique names appear verbatim in Sigma rule text; masking them drops Top-1 from 0.2333 to 0.1133 ($\Delta = -0.12$, $n = 150$). Probe~2 (split hygiene): 0 shared campaigns between \texttt{calib} and \texttt{eval}; minimum within-capture attack-to-benign gap 141.9~s ($\ge$120~s guard; 6 capture hosts carry both malicious and benign windows). Probe~3 (train contamination): 0 duplicate SHA-256 event hashes between the Sigma training corpus and the real-telemetry corpus. Tier-C benign windows are 100\% security-relevant non-malicious events (real host background activity, not synthetic noise).
 \end{table*}

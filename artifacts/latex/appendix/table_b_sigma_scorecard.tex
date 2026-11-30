@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Table B1 (Appendix B): Sigma Instrument Validation Scorecard (5 seeds, $N = 2{,}530$ held-out rules).} The Sigma rule corpus is used strictly as a \emph{validation instrument} for the local mapping stage (its labels are rule-authored prose, not telemetry); the headline claims of the main text rest on the real-telemetry corpus of Table T1. Component rows for Stages 4/5/6/8 are the published 5-seed scorecard aggregates in \texttt{artifacts/scorecard\_aggregated.csv}; per-incident Stage-5/6/8 rows are computed from their per-row CSVs.}
+\label{tab:sigma_scorecard_b}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Metric} & \textbf{Seeds} & \textbf{Mean} & \textbf{Std} & \textbf{95\% CI} \\
+\midrule
+Stage 3 Hierarchical Hybrid Top-1 Exact & 5 & 0.3890 & 0.0712 & [0.3006, 0.4774] \\
+Stage 3 Hierarchical Hybrid Top-1 Any-Valid-Tag & 5 & 0.4247 & 0.0664 & [0.3422, 0.5071] \\
+Stage 3 Hierarchical Hybrid Top-3 Exact & 5 & 0.5069 & 0.0829 & [0.4040, 0.6099] \\
+Stage 3 Hierarchical Hybrid MRR & 5 & 0.4505 & 0.0738 & [0.3588, 0.5422] \\
+Stage 3 ZeroShot Top-1 Exact & 5 & 0.2465 & 0.0469 & [0.1882, 0.3048] \\
+Stage 3 BM25 Top-1 Exact & 5 & 0.1861 & 0.0484 & [0.1260, 0.2462] \\
+Stage 3 Dense Top-1 Exact & 5 & 0.2249 & 0.0302 & [0.1875, 0.2623] \\
+Stage 3 SecBERT Hybrid Top-1 Exact & 5 & 0.1621 & 0.0265 & [0.1292, 0.1949] \\
+Stage 4 Actor@1 (40\% noise) & 5 & 0.4741 & 0.0273 & [0.4403, 0.5080] \\
+Stage 5 Kill-Chain Micro F1 & 5 & 0.5243 & 0.0342 & [0.4819, 0.5668] \\
+Stage 6 CVE Corpus Detection F1 & 5 & 1.0000 & 0.0000 & [1.0000, 1.0000] \\
+Stage 7 Graph Edge F1 & 5 & 0.1702 & 0.0446 & [0.1149, 0.2256] \\
+Stage 8 Risk Spearman (external) & 5 & 0.1152 & 0.0311 & [0.0766, 0.1539] \\
+Stage 9 Mitigation nDCG@3 & 5 & 0.5294 & 0.0629 & [0.4514, 0.6074] \\
+Stage 5 Sequence LCS Ratio (per-incident, $n = 60$) & --- & 0.5711 & 0.1811 & --- \\
+Stage 5 Sequence Kendall $\tau$ (per-incident, $n = 60$) & --- & 0.4008 & 0.5552 & --- \\
+Stage 6 Mean CVEs per Alert ($n = 20$ alerts) & --- & 0.0000 & 0.0000 & --- \\
+Stage 8 Mean Risk Score ($n = 499$ samples) & --- & 69.35 & 4.03 & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}

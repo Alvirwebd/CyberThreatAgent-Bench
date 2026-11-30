@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Table C1 (Appendix C): Deterministic Cache Ledger and Per-Corpus Leave-One-Out Sensitivity.} Every LLM response used by the real-telemetry grid is replayable from the SHA-256 prompt-key cache below (3145 entries, full key list in \texttt{artifacts/cache\_key\_manifest.json}), so the entire suite reproduces with 0 API tokens. The sensitivity block disaggregates the held-out eval by corpus (equivalently, leave-one-corpus-out): Tier-A recall holds on both corpora, while Benign FER is measurable only on Splunk, because all 120 eval Tier-C benign windows originate from Splunk-Attack-Data background host captures.}
+\label{tab:cache_loco_c}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Cache File} & \textbf{Entries} & \textbf{SHA-256 (12)} \\
+\midrule
+\texttt{cell2\_cascade\_gemini-3.5-flash-lite.jsonl} & 569 & \texttt{d81ed967e16f} \\
+\texttt{cell2\_cascade\_qwen\_qwen3.8-27b.jsonl} & 569 & \texttt{30315f1fe6a4} \\
+\texttt{cell3\_pne\_gemini-3.5-flash-lite.jsonl} & 480 & \texttt{58e75dca3a1b} \\
+\texttt{cell3\_pne\_qwen\_qwen3.8-27b.jsonl} & 31 & \texttt{1bd359e4932b} \\
+\texttt{cell4\_react6\_gemini-3.5-flash-lite.jsonl} & 1065 & \texttt{9ed122d86751} \\
+\texttt{cell5\_react12\_sub40\_gemini-3.5-flash-lite.jsonl} & 4 & \texttt{2a8cf71e6062} \\
+\texttt{cell5\_react6\_sub40\_qwen\_qwen3.8-27b.jsonl} & 427 & \texttt{a881d7089000} \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Arm} & \textbf{OTRF $N$} & \textbf{OTRF Recall} & \textbf{OTRF FER} & \textbf{Splunk $N$} & \textbf{Splunk Recall} & \textbf{Splunk FER} \\
+\midrule
+Open-Source SIEM (SigmaHQ + ESCU) & 41 & 0.976 & --- & 199 & 0.722 & 0.892 \\
+Per-Stage Bounded Cascade & 41 & 0.610 & --- & 199 & 0.430 & 0.175 \\
+Autonomous ReAct (T=6) & 41 & 0.878 & --- & 199 & 0.911 & 0.917 \\
+\bottomrule
+\end{tabular}
+\end{table*}

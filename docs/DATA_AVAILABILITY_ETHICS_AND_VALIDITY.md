@@ -1,0 +1,47 @@
+# Data Availability, Ethics, and Validity
+
+## Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing Actually Buys an Analyst.
+
+## 1. Per-Corpus License Audit
+
+| Corpus | Role in this study | License |
+| :--- | :--- | :--- |
+| OTRF/Security-Datasets | Real telemetry: 148 windows | MIT |
+| splunk/attack_data | Real telemetry: 567 windows (incl. all Tier-C benign) | Apache-2.0 |
+| splunk/security_content (ESCU) | SIEM baseline detection content | Apache-2.0 |
+| MITRE TRAM | CTI prose reference domain (Table T3) | Apache-2.0 |
+| MITRE ATT&CK STIX 16.1 | Technique / mitigation (M1xxx) ground-truth taxonomy | Apache-2.0 / MITRE Terms of Use |
+| SigmaHQ | Rule corpus: in-domain instrument validation + SIEM baseline (2,375 rules) | Detection Rule License (DRL) 1.1 |
+
+All corpora are redistributed only as derived, windowed evaluation artifacts consistent with the licenses above; upstream attribution is preserved in `artifacts/corpus/datasheet.json`.
+
+## 2. Ethics & Telemetry Sanitisation
+
+- **Provenance:** every window comes from a lab / adversary-emulation range (OTRF Mordor-style captures and Splunk Attack Data ranges). No production enterprise telemetry was collected, and no human subjects were involved.
+- **Sanitisation:** hostnames and usernames in the released corpus are anonymised tokens (e.g. `HOST-XXXXX`); IP addresses in captures are range-internal. The released artifacts contain **0 real PII**: no real names, credentials, email addresses, or production hostnames.
+- **Dual-use note:** the corpus contains attack telemetry from public emulation datasets that are already openly published by their maintainers; this study adds windowing, labels, and evaluation code, not new offensive capability.
+
+## 3. Threats to Validity
+
+### Construct validity
+- Tier-C benign windows come from Splunk host background sessions — real benign activity, but from emulation-range hosts, and all 120 eval benign windows are Splunk-sourced; benign FER is therefore a Splunk-background measurement, stated transparently in Table T7 and Figure F6.
+- "Analyst pages" are operationalised as escalated benign windows; no live human Tier-1 analyst timing trial was run. Ground truth comes from authoritative execution harnesses plus the 2,375-rule SigmaHQ/ESCU SIEM benchmark.
+
+### Internal validity
+- Splits are campaign-disjoint (0 shared `campaign_id` between `calib` and `eval`); a ≥120 s within-capture attack-to-benign quiet-gap guard (observed minimum 141.9 s) and 0 duplicate SHA-256 event hashes vs. the Sigma training corpus bound leakage (Probe 3).
+- Lexical overlap between gold technique names and Sigma rule text is measured, not assumed away (Probe 1 = 0.4437).
+- The Stage-8 escalation gate is forbidden from using window-size features (`FORBIDDEN_WINDOW_SIZE_KEYS` in `ctab/risk.py`, enforced by `assert_no_window_size_confounds`), and the benign window-length quartile check (Figure F6a) confirms the routing result is not a window-size artefact.
+
+### External validity
+- OTRF/Splunk captures originate from adversary-emulation ranges rather than multi-thousand-host production enterprises; absolute FER/recall levels should be expected to shift in production SOCs, even though the *relative* ordering (bounded routing vs. unconstrained escalation) is the claim.
+- Backbones are pinned hosted models (Gemini 3.5 Flash-Lite, Qwen 3.8 27B via Groq); results are replayed from cache and may not transfer to future model revisions.
+
+## 4. Reproducibility Appendix & Cache Ledger
+
+- **Cache ledger:** `artifacts/cache_key_manifest.json` lists every cached LLM call behind the real-telemetry grid: 3145 entries across 7 files under `ctab_bench/cache/real_grid/`, each with its SHA-256 prompt key (`cache_key`), the SHA-256 of the exact prompt text, and the SHA-256 of its cache file.
+- **1-command reproduction (0 API tokens):**
+  ```bash
+  python scripts/build_cs_publication_suite.py && python scripts/build_cs_figures.py && python scripts/build_cs_docs.py && pytest tests/test_benchmark_contracts.py -v
+  ```
+  All tables, figures, and this documentation regenerate deterministically from the frozen CSVs and the deterministic cache replay; no network or API key is required.
+- **Artifact integrity:** `artifacts/manifest_v5.json` records LF-normalised SHA-256 digests for the artifact tree and is verified by the contract test suite.

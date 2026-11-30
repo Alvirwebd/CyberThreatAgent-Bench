@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Table T7: Open-Source SIEM Content vs.\ Bounded Cascade vs.\ Unconstrained Agents.} Net Analyst Page Reduction is the reduction in benign pages relative to the Open-Source SIEM arm on the same subset (SIEM $= 0\%$ by construction). Mitigation nDCG@3 uses strict STIX M1xxx grading with campaign-clustered 95\% CIs; Recall and Benign FER carry Wilson 95\% CIs. On the full corpus ($N = 715$ windows) only the SIEM baseline was executed: recall 0.708, Benign FER 0.900 [0.8437, 0.9375], Technique F1 0.035 (\texttt{artifacts/siem\_baseline\_eval.csv}); the held-out eval row of the same file (recall 0.808, FER 0.892) reconciles exactly with the SIEM arm below. Tier-A per-corpus subsets contain no benign windows, so FER and page reduction are undefined there. All 120 eval Tier-C benign windows originate from Splunk-Attack-Data background host captures.}
+\label{tab:siem_comparison_t7}
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Subset} & \textbf{Arm} & \textbf{$N$} & \textbf{Recall [95\% CI]} & \textbf{Benign FER [95\% CI]} & \textbf{Page Reduction} & \textbf{Mit nDCG@3 [95\% CI]} & \textbf{Tokens} \\
+\midrule
+Held-Out Eval & Open-Source SIEM (SigmaHQ + ESCU) & 240 & 0.808 [0.729, 0.869] & 0.892 [0.823, 0.936] & 0.0\% & 0.216 [0.152, 0.279] & 0 \\
+Held-Out Eval & Per-Stage Bounded Cascade & 240 & 0.492 [0.404, 0.580] & 0.175 [0.117, 0.253] & 80.4\% & 0.444 [0.320, 0.541] & 508 \\
+Held-Out Eval & Autonomous ReAct (T=6) & 240 & 0.900 [0.833, 0.942] & 0.917 [0.853, 0.954] & -2.8\% & 0.447 [0.365, 0.532] & 4,991 \\
+OTRF Tier-A & Open-Source SIEM (SigmaHQ + ESCU) & 41 & 0.976 [0.874, 0.996] & --- & --- & 0.307 [0.242, 0.367] & 0 \\
+OTRF Tier-A & Per-Stage Bounded Cascade & 41 & 0.610 [0.457, 0.743] & --- & --- & 0.308 [0.252, 0.381] & 1,661 \\
+OTRF Tier-A & Autonomous ReAct (T=6) & 41 & 0.878 [0.745, 0.947] & --- & --- & 0.387 [0.336, 0.431] & 5,997 \\
+Splunk Tier-A & Open-Source SIEM (SigmaHQ + ESCU) & 79 & 0.722 [0.614, 0.808] & --- & --- & 0.169 [0.082, 0.251] & 0 \\
+Splunk Tier-A & Per-Stage Bounded Cascade & 79 & 0.430 [0.327, 0.540] & --- & --- & 0.515 [0.342, 0.615] & 496 \\
+Splunk Tier-A & Autonomous ReAct (T=6) & 79 & 0.911 [0.828, 0.956] & --- & --- & 0.478 [0.354, 0.583] & 4,624 \\
+\bottomrule
+\end{tabular}
+\end{table*}
