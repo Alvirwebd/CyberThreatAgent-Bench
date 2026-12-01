@@ -34,7 +34,7 @@ class AgentToolDispatcher:
             from .risk import compute_risk_score
             return compute_risk_score(tool_input)
 
-        return {"status": "ok"}
+        return {"status": "error", "error": f"unknown_tool: {tool_name}"}
 
 class PlanAndExecuteAgent:
     """Two-phase agent paradigm: structured planning followed by deterministic tool execution."""
@@ -67,4 +67,7 @@ class AutonomousReActAgent:
                 return action_input
             obs = self.executor.execute(action, action_input, incident_alerts)
             history.append({"step": step, "action": action, "obs": obs})
-        return {"is_malicious": False, "identified_techniques": []}
+        # Step budget exhausted without a finish_triage verdict: abstain
+        # explicitly instead of defaulting to a benign verdict, which would
+        # silently suppress escalation and corrupt false-negative accounting.
+        return {"is_malicious": None, "identified_techniques": [], "error": "max_steps_exceeded"}
