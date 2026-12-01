@@ -1,20 +1,22 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \small
-\caption{\textbf{Table A1 (Appendix A): Synthetic Pilot Architecture Grid (48 composed incidents).} The pilot that preceded the real-telemetry study: synthetically composed multi-stage incidents evaluated with the same 4-stage main line and agent regimes. Pilot error propagation (per-incident oracle study): $\Delta$ S2$\to$S3 Tech F1 $= -0.0317$ [-0.0391, -0.0241]; $\Delta$ S2$\to$S9 Mit nDCG@3 $= 0.0345$ [0.0152, 0.0525] --- both superseded by the real-telemetry analysis of Table T4. Source: \texttt{artifacts/appendix\_pilot/}.}
+\caption{\textbf{Synthetic Pilot Architecture Grid (48 composed incidents).} The pilot that preceded the real-telemetry study: synthetically composed multi-stage incidents evaluated with the same 4-stage main line and agent regimes. Pilot error propagation (per-incident oracle study): $\Delta$ S2$\to$S3 Tech F1 $= -0.0317$ [-0.0391, -0.0241]; $\Delta$ S2$\to$S9 Mit nDCG@3 $= 0.0345$ [0.0152, 0.0525] --- both superseded by the real-telemetry analysis of Table T4. Source: \texttt{artifacts/appendix\_pilot/}.}
 \label{tab:pilot_a}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrr}
 \toprule
 \textbf{Regime} & \textbf{Backbone} & \textbf{Tech F1} & \textbf{Mit nDCG@3} & \textbf{Benign FER} & \textbf{Tool Prec.} & \textbf{Latency (ms)} & \textbf{Tokens} \\
 \midrule
-Static 9-Stage Waterfall (Local CPU) & local_cpu & 0.384 & 0.767 & 1.000 & 0.842 & 696.3 & 0 \\
+Static 9-Stage Waterfall (Local CPU) & \texttt{local\_cpu} & 0.384 & 0.767 & 1.000 & 0.842 & 696.3 & 0 \\
 Confidence-Cascaded Neuro-Symbolic (gemini-3.5-flash-lite) & gemini-3.5-flash-lite & 0.496 & 0.818 & 0.000 & 0.860 & 21,198.5 & 400 \\
 Confidence-Cascaded Neuro-Symbolic (qwen/qwen3.8-27b) & qwen/qwen3.8-27b & 0.448 & 0.818 & 0.000 & 0.872 & 10,311.9 & 405 \\
 Plan-and-Execute Agent (gemini-3.5-flash-lite) & gemini-3.5-flash-lite & 0.526 & 0.722 & 0.000 & 0.955 & 5,916.1 & 2,721 \\
 Plan-and-Execute Agent (qwen/qwen3.8-27b) & qwen/qwen3.8-27b & 0.520 & 0.152 & 0.000 & 1.000 & 2,382.0 & 1,659 \\
-Autonomous ReAct Agent (gemini-3.5-flash-lite, T_max=6) & gemini-3.5-flash-lite & 0.530 & 0.478 & 0.000 & 1.000 & 13,712.2 & 7,924 \\
-Autonomous ReAct Agent (gemini-3.5-flash-lite, T_max=12) & gemini-3.5-flash-lite & 0.519 & 0.711 & 0.000 & 1.000 & 16,734.7 & 10,232 \\
-Autonomous ReAct Agent (qwen/qwen3.8-27b, T_max=6) & qwen/qwen3.8-27b & 0.375 & 0.400 & 0.000 & 1.000 & 2,921.8 & 4,329 \\
+Autonomous ReAct Agent (gemini-3.5-flash-lite, $T_{\max}=6$) & gemini-3.5-flash-lite & 0.530 & 0.478 & 0.000 & 1.000 & 13,712.2 & 7,924 \\
+Autonomous ReAct Agent (gemini-3.5-flash-lite, $T_{\max}=12$) & gemini-3.5-flash-lite & 0.519 & 0.711 & 0.000 & 1.000 & 16,734.7 & 10,232 \\
+Autonomous ReAct Agent (qwen/qwen3.8-27b, $T_{\max}=6$) & qwen/qwen3.8-27b & 0.375 & 0.400 & 0.000 & 1.000 & 2,921.8 & 4,329 \\
 \bottomrule
-\end{tabular}
-\end{table*}
+\end{tabular}%
+}
+\end{table}

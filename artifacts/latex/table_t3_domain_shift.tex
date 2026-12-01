@@ -1,17 +1,19 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \scriptsize
-\caption{\textbf{Table T3: Cross-Domain Shift of Local ATT\&CK Mappers (Claim C1).} Each cell reports the score [95\% CI where published in the source evaluation] and the lift over the closed-support chance floor for that domain (floor stated in each column header). Sigma in-domain performance (Hierarchical Hybrid 0.389 Top-1 Exact, 5 seeds, $N = 2{,}530$) collapses on CTI prose (TRAM) and falls to near closed-support chance on raw endpoint runtime telemetry (OTRF / Splunk), where the unsupervised ZeroShot mapper matches the Hierarchical Hybrid within overlapping CIs --- the signature of rule-prose overfitting. Source: \texttt{artifacts/domain\_shift\_t3.csv}.}
+\caption{\textbf{Cross-Domain Shift of Local ATT\&CK Mappers (Claim C1).} Each cell reports the score [95\% CI where published in the source evaluation] and the lift over the closed-support chance floor for that domain (floor stated in each column header). Sigma in-domain performance (Hierarchical Hybrid 0.389 Top-1 Exact, 5 seeds, $N = 2{,}530$) collapses on CTI prose (TRAM) and falls to near closed-support chance on raw endpoint runtime telemetry (OTRF / Splunk), where the unsupervised ZeroShot mapper matches the Hierarchical Hybrid within overlapping CIs --- the signature of rule-prose overfitting. Source: \texttt{artifacts/domain\_shift\_t3.csv}.}
 \label{tab:domain_shift_t3}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llllllll}
 \toprule
-\textbf{Mapper} & \textbf{Sigma} ($N=2,530$, Top1\_Exact, floor 0.40\%) & \textbf{TRAM-Boot} ($N=1,500$, Top1\_Exact, floor 2.00\%) & \textbf{TRAM-Analyst} ($N=163$, Top1\_Exact, floor 2.00\%) & \textbf{OTRF-B} ($N=83$, Top1\_AnyTag, floor 3.03\%) & \textbf{Splunk-B} ($N=317$, Top1\_AnyTag, floor 0.93\%) & \textbf{OTRF-A} ($N=65$, Recall@3, floor 3.70\%) & \textbf{Splunk-A} ($N=75$, Recall@3, floor 1.72\%) \\
+\textbf{Mapper} & \shortstack{\textbf{Sigma} \\ $N=2,530$ \\ Top1\_Exact, floor 0.40\%} & \shortstack{\textbf{TRAM-Boot} \\ $N=1,500$ \\ Top1\_Exact, floor 2.00\%} & \shortstack{\textbf{TRAM-Analyst} \\ $N=163$ \\ Top1\_Exact, floor 2.00\%} & \shortstack{\textbf{OTRF-B} \\ $N=83$ \\ Top1\_AnyTag, floor 3.03\%} & \shortstack{\textbf{Splunk-B} \\ $N=317$ \\ Top1\_AnyTag, floor 0.93\%} & \shortstack{\textbf{OTRF-A} \\ $N=65$ \\ Recall@3, floor 3.70\%} & \shortstack{\textbf{Splunk-A} \\ $N=75$ \\ Recall@3, floor 1.72\%} \\
 \midrule
-ZeroShot & 0.246 [0.188, 0.305]; 61.1$\times$ & 0.181; 9.1$\times$ & 0.086; 4.3$\times$ & 0.060 [0.012, 0.122]; 2.0$\times$ & 0.051 [0.017, 0.115]; 5.5$\times$ & 0.057 [0.018, 0.090]; 1.5$\times$ & 0.172 [0.030, 0.238]; 10.0$\times$ \\
-BM25 & 0.186 [0.126, 0.246]; 46.1$\times$ & 0.149; 7.4$\times$ & 0.031; 1.5$\times$ & 0.060 [0.012, 0.122]; 2.0$\times$ & 0.019 [0.004, 0.046]; 2.0$\times$ & 0.026 [0.011, 0.048]; 0.7$\times$ & 0.109 [0.028, 0.165]; 6.3$\times$ \\
-Dense & 0.225 [0.188, 0.262]; 55.8$\times$ & 0.303; 15.2$\times$ & 0.068; 3.4$\times$ & 0.000 [0.000, 0.000]; 0.0$\times$ & 0.006 [0.000, 0.019]; 0.7$\times$ & 0.002 [0.000, 0.006]; 0.0$\times$ & 0.143 [0.017, 0.242]; 8.3$\times$ \\
-SecBERT Hybrid & 0.162 [0.129, 0.195]; 40.2$\times$ & 0.089; 4.5$\times$ & 0.031; 1.5$\times$ & 0.012 [0.000, 0.038]; 0.4$\times$ & 0.019 [0.000, 0.056]; 2.0$\times$ & 0.014 [0.003, 0.033]; 0.4$\times$ & 0.123 [0.036, 0.188]; 7.2$\times$ \\
-Hierarchical Hybrid & 0.389 [0.301, 0.477]; 96.5$\times$ & 0.195; 9.8$\times$ & 0.135; 6.8$\times$ & 0.072 [0.012, 0.143]; 2.4$\times$ & 0.060 [0.021, 0.135]; 6.5$\times$ & 0.073 [0.028, 0.105]; 2.0$\times$ & 0.179 [0.068, 0.238]; 10.4$\times$ \\
+ZeroShot & \shortstack[l]{0.246 [0.188, 0.305] \\ 61.1$\times$ lift} & \shortstack[l]{0.181 \\ 9.1$\times$ lift} & \shortstack[l]{0.086 \\ 4.3$\times$ lift} & \shortstack[l]{0.060 [0.012, 0.122] \\ 2.0$\times$ lift} & \shortstack[l]{0.051 [0.017, 0.115] \\ 5.5$\times$ lift} & \shortstack[l]{0.057 [0.018, 0.090] \\ 1.5$\times$ lift} & \shortstack[l]{0.172 [0.030, 0.238] \\ 10.0$\times$ lift} \\
+BM25 & \shortstack[l]{0.186 [0.126, 0.246] \\ 46.1$\times$ lift} & \shortstack[l]{0.149 \\ 7.4$\times$ lift} & \shortstack[l]{0.031 \\ 1.5$\times$ lift} & \shortstack[l]{0.060 [0.012, 0.122] \\ 2.0$\times$ lift} & \shortstack[l]{0.019 [0.004, 0.046] \\ 2.0$\times$ lift} & \shortstack[l]{0.026 [0.011, 0.048] \\ 0.7$\times$ lift} & \shortstack[l]{0.109 [0.028, 0.165] \\ 6.3$\times$ lift} \\
+Dense & \shortstack[l]{0.225 [0.188, 0.262] \\ 55.8$\times$ lift} & \shortstack[l]{0.303 \\ 15.2$\times$ lift} & \shortstack[l]{0.068 \\ 3.4$\times$ lift} & \shortstack[l]{0.000 [0.000, 0.000] \\ 0.0$\times$ lift} & \shortstack[l]{0.006 [0.000, 0.019] \\ 0.7$\times$ lift} & \shortstack[l]{0.002 [0.000, 0.006] \\ 0.0$\times$ lift} & \shortstack[l]{0.143 [0.017, 0.242] \\ 8.3$\times$ lift} \\
+SecBERT Hybrid & \shortstack[l]{0.162 [0.129, 0.195] \\ 40.2$\times$ lift} & \shortstack[l]{0.089 \\ 4.5$\times$ lift} & \shortstack[l]{0.031 \\ 1.5$\times$ lift} & \shortstack[l]{0.012 [0.000, 0.038] \\ 0.4$\times$ lift} & \shortstack[l]{0.019 [0.000, 0.056] \\ 2.0$\times$ lift} & \shortstack[l]{0.014 [0.003, 0.033] \\ 0.4$\times$ lift} & \shortstack[l]{0.123 [0.036, 0.188] \\ 7.2$\times$ lift} \\
+Hierarchical Hybrid & \shortstack[l]{0.389 [0.301, 0.477] \\ 96.5$\times$ lift} & \shortstack[l]{0.195 \\ 9.8$\times$ lift} & \shortstack[l]{0.135 \\ 6.8$\times$ lift} & \shortstack[l]{0.072 [0.012, 0.143] \\ 2.4$\times$ lift} & \shortstack[l]{0.060 [0.021, 0.135] \\ 6.5$\times$ lift} & \shortstack[l]{0.073 [0.028, 0.105] \\ 2.0$\times$ lift} & \shortstack[l]{0.179 [0.068, 0.238] \\ 10.4$\times$ lift} \\
 \bottomrule
-\end{tabular}
-\end{table*}
+\end{tabular}%
+}
+\end{table}

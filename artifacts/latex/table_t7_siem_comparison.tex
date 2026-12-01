@@ -1,8 +1,9 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \small
-\caption{\textbf{Table T7: Open-Source SIEM Content vs.\ Bounded Cascade vs.\ Unconstrained Agents.} Net Analyst Page Reduction is the reduction in benign pages relative to the Open-Source SIEM arm on the same subset (SIEM $= 0\%$ by construction). Mitigation nDCG@3 uses strict STIX M1xxx grading with campaign-clustered 95\% CIs; Recall and Benign FER carry Wilson 95\% CIs. On the full corpus ($N = 715$ windows) only the SIEM baseline was executed: recall 0.708, Benign FER 0.900 [0.8437, 0.9375], Technique F1 0.035 (\texttt{artifacts/siem\_baseline\_eval.csv}); the held-out eval row of the same file (recall 0.808, FER 0.892) reconciles exactly with the SIEM arm below. Tier-A per-corpus subsets contain no benign windows, so FER and page reduction are undefined there. All 120 eval Tier-C benign windows originate from Splunk-Attack-Data background host captures.}
+\caption{\textbf{Open-Source SIEM Content vs.\ Bounded Cascade vs.\ Unconstrained Agents.} Net Analyst Page Reduction is the reduction in benign pages relative to the Open-Source SIEM arm on the same subset (SIEM $= 0\%$ by construction). Mitigation nDCG@3 uses strict STIX M1xxx grading with campaign-clustered 95\% CIs; Recall and Benign FER carry Wilson 95\% CIs. On the full corpus ($N = 715$ windows) only the SIEM baseline was executed: recall 0.708, Benign FER 0.900 [0.8437, 0.9375], Technique F1 0.035 (\texttt{artifacts/siem\_baseline\_eval.csv}); the held-out eval row of the same file (recall 0.808, FER 0.892) reconciles exactly with the SIEM arm below. Tier-A per-corpus subsets contain no benign windows, so FER and page reduction are undefined there. All 120 eval Tier-C benign windows originate from Splunk-Attack-Data background host captures.}
 \label{tab:siem_comparison_t7}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrr}
 \toprule
 \textbf{Subset} & \textbf{Arm} & \textbf{$N$} & \textbf{Recall [95\% CI]} & \textbf{Benign FER [95\% CI]} & \textbf{Page Reduction} & \textbf{Mit nDCG@3 [95\% CI]} & \textbf{Tokens} \\
@@ -17,5 +18,6 @@ Splunk Tier-A & Open-Source SIEM (SigmaHQ + ESCU) & 79 & 0.722 [0.614, 0.808] & 
 Splunk Tier-A & Per-Stage Bounded Cascade & 79 & 0.430 [0.327, 0.540] & --- & --- & 0.515 [0.342, 0.615] & 496 \\
 Splunk Tier-A & Autonomous ReAct (T=6) & 79 & 0.911 [0.828, 0.956] & --- & --- & 0.478 [0.354, 0.583] & 4,624 \\
 \bottomrule
-\end{tabular}
-\end{table*}
+\end{tabular}%
+}
+\end{table}

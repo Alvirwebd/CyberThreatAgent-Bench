@@ -25,6 +25,7 @@ Outputs:
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -129,8 +130,31 @@ def fmt_p(p):
 
 
 def esc(s):
+    """Escape every TeX special that can appear in a data-derived string
+    cell, including the underscore (a bare _ in text mode is a fatal
+    '! Missing $ inserted' error)."""
     return (str(s).replace("&", r"\&").replace("%", r"\%")
-            .replace("#", r"\#").replace("$", r"\$"))
+            .replace("#", r"\#").replace("$", r"\$")
+            .replace("_", r"\_"))
+
+
+def fmt_backbone(b):
+    """Backbone cell: the local CPU backbone is set in \\texttt; model
+    identifiers are plain text with escaped specials."""
+    b = str(b)
+    if b == "local_cpu":
+        return r"\texttt{local\_cpu}"
+    return esc(b)
+
+
+def fmt_regime(s):
+    """Regime cell: T_max=k belongs in math mode as $T_{\\max}=k$; the
+    rest of the label is escaped text."""
+    out = ""
+    for part in re.split(r"(T_max=\d+)", str(s)):
+        m = re.fullmatch(r"T_max=(\d+)", part)
+        out += f"$T_{{\\max}}={m.group(1)}$" if m else esc(part)
+    return out
 
 
 def pct(x, digits=1):
@@ -186,6 +210,27 @@ for sl, m, v in [("Combined (Tier-A Eval + Tier-B)", "Stage_Elasticity_3_to_7 (G
 def write_tex(path, body):
     path.write_text(body, encoding="utf-8")
     print(f"[wrote] {path.relative_to(ROOT)} ({len(body.splitlines())} lines)")
+
+
+def finalize_table(body, resizebox=False):
+    """Layout finalisation applied to every generated table:
+    - elsarticle [review] is single-column, so use table (not table*,
+      which floats tables to the end of the document);
+    - strip the literal 'Table T1: ' / 'Table A1 (Appendix A): ' style
+      prefix inside \\caption{\\textbf{...}} -- \\caption already prints
+      'Table 1: ' itself;
+    - optionally wrap the tabular in \\resizebox{\\textwidth}{!}{...}
+      so no table can exceed \\textwidth (Overfull \\hbox fix).
+    \\label stays inside the environment, after \\caption."""
+    body = body.replace(r"\begin{table*}[t]", r"\begin{table}[t]")
+    body = body.replace(r"\end{table*}", r"\end{table}")
+    body = re.sub(r"(\\caption\{\\textbf\{)Table (?:T\d+|A1|B1|C1)"
+                  r"(?: \(Appendix [ABC]\))?: ", r"\1", body)
+    if resizebox:
+        body = body.replace(r"\begin{tabular}",
+                            "\\resizebox{\\textwidth}{!}{%\n\\begin{tabular}", 1)
+        body = body.replace(r"\end{tabular}", "\\end{tabular}%\n}", 1)
+    return body
 
 
 # ==========================================================================
@@ -260,7 +305,7 @@ t1 = r"""\begin{table*}[t]
     + f"Tier-C benign windows are {100.0 * tier_c_noise:.0f}\\% security-relevant non-malicious events (real host background activity, not synthetic noise)." + r"""
 \end{table*}
 """
-write_tex(LATEX / "table_t1_corpus_datasheet.tex", t1)
+write_tex(LATEX / "table_t1_corpus_datasheet.tex", finalize_table(t1, resizebox=True))
 
 
 # ==========================================================================
@@ -286,15 +331,17 @@ def t3_cell(domain, mapper):
     base = f"{r.Score:.3f}"
     if pd.notna(r.CI95_Low):
         base += f" [{r.CI95_Low:.3f}, {r.CI95_High:.3f}]"
-    base += f"; {r.Lift_vs_Closed:.1f}$\\times$"
-    return base
+    # Stack score [CI] above the lift so the cell stays narrow.
+    return (f"\\shortstack[l]{{{base} \\\\ "
+            f"{r.Lift_vs_Closed:.1f}$\\times$ lift}}")
 
 
 def domain_head(domain, short):
     d = t3[t3.Domain == domain].iloc[0]
     metric = str(d.Metric).replace("_", r"\_")
-    return (f"\\textbf{{{short}}} ($N={int(d.N):,}$, {metric}, "
-            f"floor {100 * d.Closed_Chance:.2f}\\%") + ")"
+    # Stack the long header across 3 lines so the table fits the page.
+    return (f"\\shortstack{{\\textbf{{{short}}} \\\\ $N={int(d.N):,}$ \\\\ "
+            f"{metric}, floor {100 * d.Closed_Chance:.2f}\\%}}")
 
 
 t3_header = " & ".join(domain_head(d, s) for d, s in DOMAINS)
@@ -316,7 +363,7 @@ t3_body = r"""\begin{table*}[t]
 \end{tabular}
 \end{table*}
 """
-write_tex(LATEX / "table_t3_domain_shift.tex", t3_body)
+write_tex(LATEX / "table_t3_domain_shift.tex", finalize_table(t3_body, resizebox=True))
 
 # ==========================================================================
 # Table T4 -- Real-Telemetry Error Propagation & Elasticity (N=520)
@@ -361,7 +408,7 @@ t4_body = r"""\begin{table*}[t]
 \end{tabular}
 \end{table*}
 """
-write_tex(LATEX / "table_t4_error_propagation.tex", t4_body)
+write_tex(LATEX / "table_t4_error_propagation.tex", finalize_table(t4_body, resizebox=True))
 
 # ==========================================================================
 # Table T5 -- Matched-Budget Routing Frontier (N=240)
@@ -394,7 +441,7 @@ t5_body = r"""\begin{table*}[t]
 \end{tabular}
 \end{table*}
 """
-write_tex(LATEX / "table_t5_routing_frontier.tex", t5_body)
+write_tex(LATEX / "table_t5_routing_frontier.tex", finalize_table(t5_body, resizebox=True))
 
 
 # ==========================================================================
@@ -469,7 +516,7 @@ t6_body = r"""\begin{table*}[t]
 \end{tabular}
 \end{table*}
 """
-write_tex(LATEX / "table_t6_architecture_grid.tex", t6_body)
+write_tex(LATEX / "table_t6_architecture_grid.tex", finalize_table(t6_body, resizebox=True))
 
 # ==========================================================================
 # Table T7 -- SIEM vs Bounded Cascade vs Unconstrained ReAct
@@ -547,7 +594,7 @@ t7_body = r"""\begin{table*}[t]
 \end{tabular}
 \end{table*}
 """
-write_tex(LATEX / "table_t7_siem_comparison.tex", t7_body)
+write_tex(LATEX / "table_t7_siem_comparison.tex", finalize_table(t7_body, resizebox=True))
 
 
 # ==========================================================================
@@ -559,7 +606,7 @@ pilot_err = pd.read_csv(ART / "appendix_pilot" / "error_propagation_summary.csv"
 n_pilot_inc = int(pilot_eval.incident_id.nunique())
 a_rows = ""
 for _, r in pilot.iterrows():
-    a_rows += (f"{esc(r.Regime)} & {esc(r.Backbone)} & {r.Tech_F1:.3f} & {r.Mit_nDCG3:.3f} & "
+    a_rows += (f"{fmt_regime(r.Regime)} & {fmt_backbone(r.Backbone)} & {r.Tech_F1:.3f} & {r.Mit_nDCG3:.3f} & "
                f"{r.Benign_FER:.3f} & {r.Tool_Prec:.3f} & {r.Latency_ms:,.1f} & {r.Tokens:,.0f} \\\\\n")
 pe = pilot_err.set_index("metric")
 a_body = r"""\begin{table*}[t]
@@ -579,7 +626,7 @@ a_body = r"""\begin{table*}[t]
 \end{tabular}
 \end{table*}
 """
-write_tex(APPENDIX / "table_a_pilot_grid.tex", a_body)
+write_tex(APPENDIX / "table_a_pilot_grid.tex", finalize_table(a_body, resizebox=True))
 
 # ==========================================================================
 # Appendix B -- Sigma instrument validation scorecard (5-seed, N=2,530)
@@ -634,7 +681,7 @@ b_body = r"""\begin{table*}[t]
 \end{tabular}
 \end{table*}
 """
-write_tex(APPENDIX / "table_b_sigma_scorecard.tex", b_body)
+write_tex(APPENDIX / "table_b_sigma_scorecard.tex", finalize_table(b_body))
 
 # ==========================================================================
 # Appendix C -- Cache manifest & per-corpus leave-one-out sensitivity
@@ -657,7 +704,7 @@ for cf in cache_files:
         "file": str(cf.relative_to(ROOT)), "sha256": file_sha,
         "n_entries": len(keys), "cache_keys": keys, "prompt_sha256": prompt_hashes})
     total_entries += len(keys)
-    c_rows += (f"\\texttt{{{esc(cf.name).replace('_', chr(92) + '_')}}} & {len(keys)} & "
+    c_rows += (f"\\texttt{{{esc(cf.name)}}} & {len(keys)} & "
                f"\\texttt{{{file_sha[:12]}}} \\\\\n")
 cache_manifest["total_entries"] = total_entries
 (ART / "cache_key_manifest.json").write_text(
@@ -705,7 +752,7 @@ c_body = r"""\begin{table*}[t]
 \end{tabular}
 \end{table*}
 """
-write_tex(APPENDIX / "table_c_cache_loco.tex", c_body)
+write_tex(APPENDIX / "table_c_cache_loco.tex", finalize_table(c_body))
 
 print("\n=== Verification summary ===")
 print(f"Discrepancies vs spec-stated values: {len(DISCREPANCIES)}")

@@ -1,8 +1,9 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \small
-\caption{\textbf{Table T5: Matched-Budget Routing Frontier on Held-Out Real Telemetry ($N = 240$ eval windows: 120 Tier-A malicious + 120 Tier-C benign).} Single Global Threshold vs.\ Per-Stage Gate swept over the Stage-8 invariant gate $\theta_8 \in [0.25, 0.75]$. $\theta_8^{*}$ marks the \texttt{calib}-selected operating point; $^{\dagger}$ marks the high-recall point $\theta_8 = 0.45$. Recall and Benign FER carry Wilson 95\% CIs. Routing is \emph{not} accuracy-superior (paired McNemar vs.\ standalone on the $n = 200$ alert study, $p = 0.43$); what bounded routing buys is false-escalation suppression at fixed budget (Table T6, Figure F4). Source: \texttt{artifacts/real\_routing\_frontier\_t5.csv}.}
+\caption{\textbf{Matched-Budget Routing Frontier on Held-Out Real Telemetry ($N = 240$ eval windows: 120 Tier-A malicious + 120 Tier-C benign).} Single Global Threshold vs.\ Per-Stage Gate swept over the Stage-8 invariant gate $\theta_8 \in [0.25, 0.75]$. $\theta_8^{*}$ marks the \texttt{calib}-selected operating point; $^{\dagger}$ marks the high-recall point $\theta_8 = 0.45$. Recall and Benign FER carry Wilson 95\% CIs. Routing is \emph{not} accuracy-superior (paired McNemar vs.\ standalone on the $n = 200$ alert study, $p = 0.43$); what bounded routing buys is false-escalation suppression at fixed budget (Table T6, Figure F4). Source: \texttt{artifacts/real\_routing\_frontier\_t5.csv}.}
 \label{tab:routing_frontier_t5}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrrrrr}
 \toprule
 \textbf{Gate Mode} & \textbf{$\theta_3$} & \textbf{$\theta_8$} & \textbf{Esc. \%} & \textbf{Recall [95\% CI]} & \textbf{Benign FER [95\% CI]} & \textbf{Tech F1} & \textbf{$p_{50}$ (ms)} & \textbf{$p_{95}$ (ms)} & \textbf{Tokens} \\
@@ -22,5 +23,6 @@ Per-Stage Gate & 0.05 & 0.575 $\theta_8^{*}$ & 36.25 & 0.558 [0.469, 0.644] & 0.
 Per-Stage Gate & 0.05 & 0.650  & 28.33 & 0.425 [0.340, 0.514] & 0.142 [0.090, 0.215] & 0.1102 & 444.6 & 12494.9 & 432.7 \\
 Per-Stage Gate & 0.05 & 0.750  & 8.75 & 0.083 [0.046, 0.147] & 0.092 [0.052, 0.157] & 0.1102 & 444.0 & 3963.0 & 241.9 \\
 \bottomrule
-\end{tabular}
-\end{table*}
+\end{tabular}%
+}
+\end{table}

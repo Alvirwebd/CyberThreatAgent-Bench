@@ -1,8 +1,9 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \scriptsize
-\caption{\textbf{Table T6: Primary Real-Telemetry Architecture $\times$ Backbone Grid (held-out \texttt{eval}, campaign-disjoint).} Full arms run on $N = 240$ windows (120 Tier-A malicious + 120 Tier-C benign); robustness arms run on the $N = 80$ stratified subsample. CIs are campaign-clustered 95\% intervals. $p$-values are paired McNemar tests on per-window correctness vs. the two reference arms, Holm--Bonferroni adjusted within this table's family (stored in \texttt{artifacts/real\_grid\_summary\_t6.csv} and independently recomputed from \texttt{artifacts/real\_grid\_per\_incident.csv} by the generator). The bounded cascades cut benign false escalations from 89.2\% (SIEM) to 15.8--17.5\% at 508 mean tokens/window vs. 2,328 (Plan-and-Execute) and 4,991 (ReAct) --- an operational cost/fatigue result, not an accuracy-superiority claim (Claim C3).}
+\caption{\textbf{Primary Real-Telemetry Architecture $\times$ Backbone Grid (held-out \texttt{eval}, campaign-disjoint).} Full arms run on $N = 240$ windows (120 Tier-A malicious + 120 Tier-C benign); robustness arms run on the $N = 80$ stratified subsample. CIs are campaign-clustered 95\% intervals. $p$-values are paired McNemar tests on per-window correctness vs. the two reference arms, Holm--Bonferroni adjusted within this table's family (stored in \texttt{artifacts/real\_grid\_summary\_t6.csv} and independently recomputed from \texttt{artifacts/real\_grid\_per\_incident.csv} by the generator). The bounded cascades cut benign false escalations from 89.2\% (SIEM) to 15.8--17.5\% at 508 mean tokens/window vs. 2,328 (Plan-and-Execute) and 4,991 (ReAct) --- an operational cost/fatigue result, not an accuracy-superiority claim (Claim C3).}
 \label{tab:architecture_grid_t6}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrrrrrr}
 \toprule
 \textbf{Arm} & \textbf{$N$} & \textbf{Recall [95\% CI]} & \textbf{Benign FER [95\% CI]} & \textbf{Accuracy [95\% CI]} & \textbf{Tech F1} & \textbf{Mit nDCG@3 [95\% CI]} & \textbf{Latency (ms)} & \textbf{Tokens} & \textbf{$p_{\mathrm{Holm}}$ vs Local} & \textbf{$p_{\mathrm{Holm}}$ vs SIEM} \\
@@ -16,5 +17,6 @@ Autonomous ReAct T=6 $\times$ Gemini & 240 & 0.900 [0.828, 0.962] & 0.917 [0.827
 ReAct T=6 $\times$ Qwen (robustness) & 80 & 0.675 [0.487, 0.833] & 0.800 [0.571, 0.967] & 0.438 [0.284, 0.603] & 0.074 & 0.275 [0.181, 0.380] & 4,891.4 & 8,111 & 0.004 & 1.000 \\
 ReAct T=12 $\times$ Gemini (robustness) & 80 & 0.925 [0.837, 1.000] & 0.875 [0.731, 0.960] & 0.525 [0.371, 0.714] & 0.098 & 0.373 [0.272, 0.485] & 4,505.9 & 5,052 & 0.119 & 0.714 \\
 \bottomrule
-\end{tabular}
-\end{table*}
+\end{tabular}%
+}
+\end{table}

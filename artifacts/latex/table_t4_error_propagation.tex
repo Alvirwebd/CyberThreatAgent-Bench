@@ -1,8 +1,9 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \small
-\caption{\textbf{Table T4: Real-Telemetry Error Propagation and Stage Elasticity (Claim C2, $N = 520$ windows, 149 campaigns).} Oracle Stage-2 (Base64/CLI normalisation) recovery is an honest null on both Stage-3 Technique F1 and Stage-9 mitigation nDCG@3 ($\Delta = 0.0$), and the conditional risk ratio $RR_{2\to3} \approx 1$ shows Stage-3 failure is essentially independent of Stage-2 extraction error on real windows. Downstream, attack-graph edge reconstruction \emph{amplifies} Stage-3 error super-linearly ($\eta_{3\to7} > 1$), while strict STIX M1xxx mitigation ranking structurally \emph{buffers} it ($\eta_{3\to9} < 1$). CIs are campaign-clustered 95\% intervals from \texttt{artifacts/real\_error\_propagation\_t4.csv}.}
+\caption{\textbf{Real-Telemetry Error Propagation and Stage Elasticity (Claim C2, $N = 520$ windows, 149 campaigns).} Oracle Stage-2 (Base64/CLI normalisation) recovery is an honest null on both Stage-3 Technique F1 and Stage-9 mitigation nDCG@3 ($\Delta = 0.0$), and the conditional risk ratio $RR_{2\to3} \approx 1$ shows Stage-3 failure is essentially independent of Stage-2 extraction error on real windows. Downstream, attack-graph edge reconstruction \emph{amplifies} Stage-3 error super-linearly ($\eta_{3\to7} > 1$), while strict STIX M1xxx mitigation ranking structurally \emph{buffers} it ($\eta_{3\to9} < 1$). CIs are campaign-clustered 95\% intervals from \texttt{artifacts/real\_error\_propagation\_t4.csv}.}
 \label{tab:error_propagation_t4}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrlll}
 \toprule
 \textbf{Slice} & \textbf{$N$} & \textbf{Camp.} & \textbf{Metric} & \textbf{Value} & \textbf{95\% CI} \\
@@ -31,5 +32,6 @@ Tier-B & 400 & 129 & $RR_{2\to3}$ & 1.0001 & [0.9585, 1.0175] \\
 Tier-B & 400 & 129 & $\eta_{3\to7}$ (graph edges) & 1.0866 & [1.0220, 1.1776] \\
 Tier-B & 400 & 129 & $\eta_{3\to9}$ (mitigation) & 0.8243 & [0.7055, 0.9038] \\
 \bottomrule
-\end{tabular}
-\end{table*}
+\end{tabular}%
+}
+\end{table}
