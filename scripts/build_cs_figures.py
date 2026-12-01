@@ -62,48 +62,62 @@ def t6row(cid, model=None):
 # ==========================================================================
 # F1 -- Four-stage architecture diagram
 # ==========================================================================
-fig, ax = plt.subplots(figsize=(10, 4.6))
-ax.set_xlim(0, 10); ax.set_ylim(0, 4.6); ax.axis("off")
+fig, ax = plt.subplots(figsize=(14, 5.5))
+ax.set_xlim(0, 14); ax.set_ylim(0, 5.5); ax.axis("off")
 stages = [
-    ("Raw Events\n(Sysmon / WinEvent)", OI[4]),
-    ("Stage 2\nParse / Normalise\n(Base64 / CLI decode)", OI[0]),
-    ("Stage 3\nATT&CK Technique Mapping\n[Margin Gate $\\theta_3$]", OI[1]),
-    ("Stage 7/8\nAttack-Chain Graph\n[Invariant Gate $\\theta_8$]", OI[2]),
-    ("Stage 9\nSTIX M1xxx\nMitigation Ranking", OI[3]),
+    ("Raw Events\n(Sysmon / WinEvent)", OI[4], 8.3),
+    ("Stage 2\nParse / Normalise\n(Base64 / CLI decode)", OI[0], 8.3),
+    ("Stage 3\nATT&CK Technique\nMapping\n[Margin Gate $\\theta_3$]", OI[1], 8.0),
+    ("Stage 7/8\nAttack-Chain Graph\n[Invariant Gate $\\theta_8$]", OI[2], 8.3),
+    ("Stage 9\nSTIX M1xxx\nMitigation Ranking", OI[3], 8.3),
 ]
-for i, (label, color) in enumerate(stages):
-    x = 0.15 + i * 1.97
-    box = FancyBboxPatch((x, 2.7), 1.8, 1.25, boxstyle="round,pad=0.04",
+BOX_W, BOX_H, BOX_Y, STEP = 2.35, 1.5, 3.05, 2.77
+for i, (label, color, fs) in enumerate(stages):
+    x = 0.2 + i * STEP
+    box = FancyBboxPatch((x, BOX_Y), BOX_W, BOX_H, boxstyle="round,pad=0.04",
                          fc=color, ec="black", alpha=0.85)
     ax.add_patch(box)
-    ax.text(x + 0.9, 3.32, label, ha="center", va="center", fontsize=8.3,
-            color="white", fontweight="bold")
+    ax.text(x + BOX_W / 2, BOX_Y + BOX_H / 2, label, ha="center", va="center",
+            fontsize=fs, color="white", fontweight="bold")
     if i < len(stages) - 1:
-        ax.add_patch(FancyArrowPatch((x + 1.82, 3.32), (x + 1.95, 3.32),
-                                     arrowstyle="->", mutation_scale=14, color="black"))
-ax.text(5, 4.35, "Main line: 4 core stages (local, bounded)  —  $N=240$ held-out real windows",
-        ha="center", fontsize=10.5, fontweight="bold")
+        # Arrow lives entirely in the horizontal gap between boxes.
+        ax.add_patch(FancyArrowPatch((x + BOX_W + 0.03, BOX_Y + BOX_H / 2),
+                                     (x + STEP - 0.03, BOX_Y + BOX_H / 2),
+                                     arrowstyle="->", mutation_scale=16, color="black"))
+ax.text(7, 5.2, "Main line: 4 core stages (local, bounded)  —  $N=240$ held-out real windows",
+        ha="center", fontsize=11.5, fontweight="bold")
 # Bounded cascade lane
-ax.add_patch(FancyBboxPatch((0.15, 1.45), 9.7, 0.8, boxstyle="round,pad=0.04",
+ax.add_patch(FancyBboxPatch((0.2, 1.8), 13.6, 0.9, boxstyle="round,pad=0.04",
                             fc="#EAF3FA", ec=OI[0]))
-ax.text(5, 1.85, "Local / Bounded Cascade: local mapper decides; only low-margin windows escalate "
+ax.text(7, 2.25, "Local / Bounded Cascade: local mapper decides; only low-margin windows escalate "
                  "to the LLM under $\\theta_3$ / $\\theta_8$ gates\n"
                  "(single pass, ~510 tokens/window, Benign FER 15.8–17.5%)",
-        ha="center", va="center", fontsize=8.8, color=OI[0])
+        ha="center", va="center", fontsize=9.5, color=OI[0])
 # Agent lane
-ax.add_patch(FancyBboxPatch((0.15, 0.35), 9.7, 0.8, boxstyle="round,pad=0.04",
+ax.add_patch(FancyBboxPatch((0.2, 0.5), 13.6, 0.9, boxstyle="round,pad=0.04",
                             fc="#FBEAEA", ec=OI[5]))
-ax.text(5, 0.75, "Multi-Turn Agent Loops (Plan-and-Execute, ReAct T=6/T=12): iterative tool calls, "
+ax.text(7, 0.95, "Multi-Turn Agent Loops (Plan-and-Execute, ReAct T=6/T=12): iterative tool calls, "
                  "2,328–8,111 tokens/window,\nBenign FER 79.2–91.7% (unconstrained escalation)",
-        ha="center", va="center", fontsize=8.8, color=OI[5])
+        ha="center", va="center", fontsize=9.5, color=OI[5])
 save(fig, "fig_f1_four_stage_architecture")
 
 # ==========================================================================
 # F2 -- Real incident segmentation timeline
 # ==========================================================================
-cand = incidents[(incidents.tier == "Tier-A") & (incidents.split == "eval")].copy()
-cand = cand.sort_values(["n_techniques", "n_events"], ascending=False)
-win = cand.iloc[0]
+# Plot Tier-A-0018: an OTRF LSASS_campaign_02 window whose 27 events and
+# 8 techniques spread across ~61 s, so the multi-step timeline is visible.
+# (The previous pick, Tier-A-0004, compressed all 35 events into 0-2 s.)
+_target = incidents[incidents.window_id == "Tier-A-0018"]
+if len(_target):
+    win = _target.iloc[0]
+else:  # fallback: the OTRF LSASS_campaign_02 window with those properties
+    cand = incidents[(incidents.corpus == "OTRF-Security-Datasets")
+                     & (incidents.campaign_id == "LSASS_campaign_02")
+                     & (incidents.tier == "Tier-A")].copy()
+    cand["span_s"] = (pd.to_datetime(cand.t_end) - pd.to_datetime(cand.t_start)).dt.total_seconds()
+    win = cand.sort_values("span_s", ascending=False).iloc[0]
+print(f"[f2] window {win.window_id} ({win.corpus}, {win.campaign_id}): "
+      f"{win.n_events} events, {win.n_techniques} techniques")
 events = []
 with gzip.open(ART / "corpus" / "events.jsonl.gz", "rt") as fh:
     for line in fh:
@@ -137,15 +151,21 @@ for i, src in enumerate(sorted(set(sources))):
     xs = [s for s, so in zip(secs, sources) if so == src]
     ax.scatter(xs, [i] * len(xs), s=42, color=OI[i % len(OI)], label=f"{src} (n={len(xs)})",
                zorder=3, edgecolor="black", linewidth=0.4)
+# Ground-truth technique labels in a band above the top source row.
+# (Plain ax.text with an extended ylim: the previous ax.annotate placed
+# its anchor outside the axes, so the labels were never drawn.)
+n_src = len(set(sources))
+label_y = n_src + 0.35
+span_x = max(secs + [dur]) + 120
 for j, t in enumerate(techs):
-    ax.annotate(t, (0, len(set(sources)) + 0.25 + 0.0), fontsize=7.5,
-                xytext=(j * (max(secs + [dur]) + 120) / max(1, len(techs)), len(set(sources)) + 0.3),
-                color=OI[5], fontweight="bold")
+    ax.text(2 + j * span_x / max(1, len(techs)), label_y, t, fontsize=7.5,
+            color=OI[5], fontweight="bold", ha="left", va="center")
+ax.set_ylim(-0.6, label_y + 0.55)
 ax.set_xlabel("Seconds from window start (actual timestamps)")
 ax.set_ylabel("Event source")
 ax.set_yticks(range(len(set(sources))))
 ax.set_yticklabels(sorted(set(sources)))
-ax.set_title(f"Figure F2: Real campaign window {win.window_id} ({win.corpus}, campaign "
+ax.set_title(f"Real campaign window {win.window_id} ({win.corpus}, campaign "
              f"{win.campaign_id}, N={len(events)} events)\nGround truth: {', '.join(techs)}")
 ax.legend(loc="lower right", fontsize=7.5, framealpha=0.9)
 ax.grid(axis="x", alpha=0.3)
@@ -176,15 +196,19 @@ for i, (mapper, disp) in enumerate(MAPS):
             errs_lo.append(0); errs_hi.append(0)
     ax.bar(x + (i - 2) * w, vals, w, color=OI[i], label=disp,
            yerr=[errs_lo, errs_hi], capsize=2, error_kw={"lw": 0.7})
-for j, (dom, _) in enumerate(DOMS):
-    floor = 100 * t3[t3.Domain == dom].Closed_Chance.iloc[0]
+floors = [100 * t3[t3.Domain == dom].Closed_Chance.iloc[0] for dom, _ in DOMS]
+for j, floor in enumerate(floors):
     ax.hlines(floor, x[j] - 0.45, x[j] + 0.45, colors="black", linestyles="dashed", lw=1.2)
-    ax.text(x[j], floor + 1.2, f"chance {floor:.2f}%", ha="center", fontsize=7.5)
-ax.set_xticks(x); ax.set_xticklabels([d for _, d in DOMS], fontsize=8.5)
+ax.set_xticks(x)
+ax.set_xticklabels([f"{d}\nfloor {f:.2f}%" for (_, d), f in zip(DOMS, floors)], fontsize=8.5)
 ax.set_ylabel("Score (%)")
-ax.set_title("Figure F3: Cross-domain shift of local ATT&CK mappers (Claim C1)\n"
+ax.set_title("Cross-domain shift of local ATT&CK mappers (Claim C1)\n"
              "Dashed lines = closed-support chance floors per domain")
-ax.legend(ncol=5, loc="upper right")
+from matplotlib.lines import Line2D
+_handles, _labels = ax.get_legend_handles_labels()
+_handles.append(Line2D([0], [0], color="black", linestyle="dashed", lw=1.2))
+_labels.append("--- Closed-support chance floor")
+ax.legend(_handles, _labels, ncol=3, loc="upper right")
 ax.grid(axis="y", alpha=0.3)
 save(fig, "fig_f3_domain_shift_with_chance_floors")
 
@@ -219,7 +243,7 @@ ax.scatter([star.escalation_rate_pct], [100 * star.benign_fer], s=220, marker="*
            label=f"Calib-selected $\\theta_8^*$ = {star.theta_8:.3f} (FER {100 * star.benign_fer:.1f}%)")
 ax.set_xlabel("Escalation budget (% of N=240 eval windows escalated)")
 ax.set_ylabel("Rate (%)")
-ax.set_title("Figure F4: Benign false-escalation vs escalation budget (Claim C3, N=240)\n"
+ax.set_title("Benign false-escalation vs escalation budget (Claim C3, N=240)\n"
              "Bounded routing cuts benign pages ~5x at matched budget; shaded bands = Wilson 95% CIs")
 ax.legend(loc="center right", fontsize=8)
 ax.grid(alpha=0.3)
@@ -232,20 +256,32 @@ ARMS5 = [("cell0_siem", None, "SIEM"), ("cell1_local", None, "Local"),
          ("cell2_cascade", "gemini-3.5-flash-lite", "Cascade Gemini"),
          ("cell2_cascade", "qwen/qwen3.8-27b", "Cascade Qwen"),
          ("cell3_pne", None, "Plan-and-Execute"), ("cell4_react6", None, "ReAct T=6")]
-fig, axes = plt.subplots(1, 3, figsize=(11, 3.8), sharey=False)
+fig, axes = plt.subplots(1, 3, figsize=(15, 5.0), sharey=False,
+                         constrained_layout=True)
 panels = [(axes[0], "accuracy", "Triage Accuracy"), (axes[1], "suppression", "Benign Page Suppression (1 − FER)"),
           (axes[2], "mitigation_ndcg3", "Mitigation nDCG@3")]
+# The right-edge (max-token) arm is annotated inward; the two cascades sit
+# at nearly identical token counts, so they get opposite offsets.
+_right_edge = max(ARMS5, key=lambda a: float(t6row(a[0], a[1]).tokens_mean))[2]
+MAXTOK5 = max(float(t6row(a[0], a[1]).tokens_mean) for a in ARMS5)
+ANN = {"Cascade Qwen": dict(xytext=(-5, 7), ha="right"),
+       "Cascade Gemini": dict(xytext=(6, -15), ha="left"),
+       _right_edge: dict(xytext=(-5, 4), ha="right")}
 for ax, key, ylab in panels:
     for i, (cid, model, disp) in enumerate(ARMS5):
         r = t6row(cid, model)
         y = r.accuracy if key == "accuracy" else (1 - r.benign_fer if key == "suppression" else r.mitigation_ndcg3)
         tok = max(float(r.tokens_mean), 1.0)
         ax.scatter([tok], [y], s=90, color=OI[i], edgecolor="black", zorder=3)
-        ax.annotate(f"{disp}\n({float(r.latency_ms):,.0f} ms)", (tok, y), fontsize=7,
-                    xytext=(4, 4), textcoords="offset points")
-    ax.set_xscale("log"); ax.set_xlabel("Mean tokens / window (log scale; 0 plotted at 1)")
+        kw = ANN.get(disp, dict(xytext=(4, 4), ha="left"))
+        ax.annotate(f"{disp}\n({float(r.latency_ms):,.0f} ms)", (tok, y), fontsize=7.5,
+                    textcoords="offset points", **kw)
+    ax.set_xscale("log"); ax.set_xlabel("Mean tokens / window (log scale)")
+    ax.set_xlim(0.8, MAXTOK5 * 3.2)  # headroom so right-side labels stay in-panel
     ax.set_ylabel(ylab); ax.grid(alpha=0.3)
-axes[0].set_title("Figure F5: Operational trade-offs on N=240 real windows", loc="left", fontsize=11)
+    lo, hi = ax.get_ylim()
+    ax.set_ylim(lo, hi + 0.12 * (hi - lo))  # +12% headroom for annotations
+fig.suptitle("Operational trade-offs on N=240 real windows", fontsize=12)
 save(fig, "fig_f5_cost_latency_pareto_real")
 
 # ==========================================================================
@@ -293,7 +329,7 @@ ax2.set_ylabel("Tier-A Malicious Recall (%)")
 ax2.set_title("(b) Per-corpus disaggregated eval (leave-one-corpus-out)\n"
               "All 120 eval Tier-C benign windows are Splunk background captures", fontsize=9)
 ax2.legend(fontsize=8); ax2.grid(axis="y", alpha=0.3)
-fig.suptitle("Figure F6: Sensitivity sweep and per-corpus sensitivity (N=240 eval)", fontsize=11)
+fig.suptitle("Sensitivity sweep and per-corpus sensitivity (N=240 eval)", fontsize=11)
 fig.tight_layout(rect=[0, 0, 1, 0.94])
 save(fig, "fig_f6_sensitivity_sweep_and_loco")
 print("All 6 figures generated.")
