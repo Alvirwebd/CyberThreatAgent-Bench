@@ -40,7 +40,7 @@ LATEX.mkdir(parents=True, exist_ok=True)
 APPENDIX.mkdir(parents=True, exist_ok=True)
 
 SPINE = ("Escalate or Decide: Measuring Where Local ATT\\&CK Mapping Fails on Real "
-         "Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing "
+         "Incident Telemetry, and What False-Escalation- and Cost-Bounded Gating "
          "Actually Buys an Analyst")
 RNG = np.random.default_rng(42)
 DISCREPANCIES = []

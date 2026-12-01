@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-12-01T14:06:57Z",
+  "created_utc": "2026-12-01T14:20:35Z",
   "inputs": {
     "attack": {
       "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-16.1.json",
@@ -163,7 +163,7 @@
     "latex/table_risk_ablation.tex": "e21204cc172234d5c00ef80d765ebfa70d8cc51780f58abda9cd02f3bcd0b530",
     "latex/table_scorecard.tex": "5a08270f81be5357a4a993875f568723e39e53656d70c63da98c4d4b0dce3eec",
     "latex/table_summary.tex": "c2ab04afb9ff5c967c0e5b9360a97fd21f289a01cc51f3c926e173d90e5e915f",
-    "latex/table_t1_corpus_datasheet.tex": "c12a541f266008a84a01726ed04971f942c4a2ce4de716080ecd3a00086dcf91",
+    "latex/table_t1_corpus_datasheet.tex": "5bc58960ffab8c8f3629564319c6c27e6f8679c602fa1d09577616d47a2964f0",
     "latex/table_t3_domain_shift.tex": "c0584ead0692aa6361c2e2397de017e0c482b4acecb4e4d1b49c7bf596d3ab87",
     "latex/table_t4_error_propagation.tex": "31d4beebb2ad21df67d15f94a495547a1f598e2a56658de1f52e529c9c0cf242",
     "latex/table_t5_routing_frontier.tex": "190613bcb7cc193e3b09bd8fbb5c50f64a0eebe9176978c7a53dc0f4bed23f10",

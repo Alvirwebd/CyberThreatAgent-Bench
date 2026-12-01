@@ -15,7 +15,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "artifacts"
 SPINE = ("Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real "
-         "Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing "
+         "Incident Telemetry, and What False-Escalation- and Cost-Bounded Gating "
          "Actually Buys an Analyst.")
 
 incidents = pd.read_csv(ART / "corpus" / "incidents.csv")

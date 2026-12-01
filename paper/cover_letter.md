@@ -6,7 +6,7 @@ Elsevier
 
 Dear Editor-in-Chief,
 
-I submit the manuscript **"Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing Buys an Analyst"** for consideration as a research article in *Computers & Security*.
+I submit the manuscript **"Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Gating Buys an Analyst"** for consideration as a research article in *Computers & Security*.
 
 The paper is a measurement study of automated MITRE ATT&CK triage under realistic input conditions. Its three contributions are:
 

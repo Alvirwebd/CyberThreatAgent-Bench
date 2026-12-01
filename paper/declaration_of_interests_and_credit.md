@@ -1,6 +1,6 @@
 # Declarations — Computers & Security Submission
 
-Manuscript: **Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing Buys an Analyst**
+Manuscript: **Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Gating Buys an Analyst**
 
 ## CRediT authorship contribution statement
 

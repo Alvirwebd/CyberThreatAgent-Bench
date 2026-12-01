@@ -1,6 +1,6 @@
 # Data Availability, Ethics, and Validity
 
-## Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing Actually Buys an Analyst.
+## Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Gating Actually Buys an Analyst.
 
 ## 1. Per-Corpus License Audit
 

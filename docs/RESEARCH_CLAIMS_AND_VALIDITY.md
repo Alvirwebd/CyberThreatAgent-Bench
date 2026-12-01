@@ -1,6 +1,6 @@
 # Research Claims and Validity
 
-## Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Routing Actually Buys an Analyst.
+## Escalate or Decide: Measuring Where Local ATT&CK Mapping Fails on Real Incident Telemetry, and What False-Escalation- and Cost-Bounded Gating Actually Buys an Analyst.
 
 CyberThreatAgent-Bench is organised around a single main line of **4 core stages** — Raw Events → Parse/Normalise → ATT&CK Technique Mapping → Attack-Chain Graph → Mitigation Ranking — evaluated on 715 real incident windows (13,515 events, 171 campaigns) from OTRF-Security-Datasets (MIT) and Splunk-Attack-Data (Apache-2.0), with SigmaHQ rules (DRL 1.1) and MITRE TRAM (Apache-2.0) used only as reference / instrument-validation corpora.
 
