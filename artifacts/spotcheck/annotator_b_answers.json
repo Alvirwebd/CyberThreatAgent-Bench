@@ -1,0 +1,871 @@
+{
+  "tool": "cyberthreatagent-bench annotator B (blinded)",
+  "cases": [
+    {
+      "case": 1,
+      "window_id": "Tier-C-0082",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "services.exe writes MuiCache entries referencing Windows driver resources; consistent with routine Windows activity."
+    },
+    {
+      "case": 2,
+      "window_id": "Tier-B-0287",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1046"
+      ],
+      "other_techniques": "",
+      "note": "Many short TCP connections from one host to many destination ports on a single host suggest network service/port discovery."
+    },
+    {
+      "case": 3,
+      "window_id": "Tier-A-0142",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1059.004",
+        "T1003.008"
+      ],
+      "other_techniques": "",
+      "note": "A shell command reads /etc/passwd under a Redis-related parent process; this is suspicious file/account information access."
+    },
+    {
+      "case": 4,
+      "window_id": "Tier-B-0054",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "DNS and Active Directory Web Services activity appears consistent with normal domain-controller operation."
+    },
+    {
+      "case": 5,
+      "window_id": "Tier-C-0018",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "svchost.exe updates standard Windows Update Orchestrator scheduled-task registry entries."
+    },
+    {
+      "case": 6,
+      "window_id": "Tier-B-0177",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Splunk Universal Forwarder processes and event-log files indicate routine log collection."
+    },
+    {
+      "case": 7,
+      "window_id": "Tier-C-0153",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "WMIADAP updates WMI performance-provider refresh registry values."
+    },
+    {
+      "case": 8,
+      "window_id": "Tier-B-0021",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1059.001",
+        "T1102.002"
+      ],
+      "other_techniques": "",
+      "note": "PowerShell uses a WebClient, randomized task URI and repeated sleep/HTTP-style tasking; this resembles a command-and-control beacon."
+    },
+    {
+      "case": 9,
+      "window_id": "Tier-A-0102",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1053.005"
+      ],
+      "other_techniques": "",
+      "note": "Scheduled-task registry activity includes removal/modification of a task named T1053_005_OnStartup, consistent with a scheduled-task technique test."
+    },
+    {
+      "case": 10,
+      "window_id": "Tier-B-0050",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Repeated svchost.exe process-access events are not enough by themselves to establish malicious access; target details are limited."
+    },
+    {
+      "case": 11,
+      "window_id": "Tier-C-0066",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "A single image-load event for client32.exe in a user profile is unusual, but the available event does not establish its purpose."
+    },
+    {
+      "case": 12,
+      "window_id": "Tier-B-0116",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The built-in Administrator account is renamed to strt; this can be administrative or suspicious, but the single event lacks context."
+    },
+    {
+      "case": 13,
+      "window_id": "Tier-C-0083",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "services.exe writes MuiCache entries for standard Windows drivers."
+    },
+    {
+      "case": 14,
+      "window_id": "Tier-C-0119",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The events show machine/SYSTEM account logons, which are common in Windows domain environments."
+    },
+    {
+      "case": 15,
+      "window_id": "Tier-B-0276",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1046",
+        "T1018"
+      ],
+      "other_techniques": "",
+      "note": "A host makes SSH connections to many sequential internal IP addresses, consistent with network scanning and remote-system discovery."
+    },
+    {
+      "case": 16,
+      "window_id": "Tier-C-0023",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1053.005"
+      ],
+      "other_techniques": "",
+      "note": "TaskCache entries include T1053_005_OnStartup and a task named spawn, suggesting scheduled-task persistence activity."
+    },
+    {
+      "case": 17,
+      "window_id": "Tier-A-0018",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell is collecting/exporting Windows event logs, but this may be legitimate diagnostics or attacker collection; the events do not resolve intent."
+    },
+    {
+      "case": 18,
+      "window_id": "Tier-C-0098",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "A successful and failed Administrator logon appear in a short window; insufficient evidence to distinguish ordinary authentication from guessing."
+    },
+    {
+      "case": 19,
+      "window_id": "Tier-A-0120",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Only PowerShell script-block event headers are present; the script contents are unavailable."
+    },
+    {
+      "case": 20,
+      "window_id": "Tier-A-0015",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Repeated VBoxService.exe process-access events lack the target-process and access details needed to identify the activity."
+    },
+    {
+      "case": 21,
+      "window_id": "Tier-B-0219",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1016",
+        "T1018",
+        "T1033",
+        "T1135"
+      ],
+      "other_techniques": "",
+      "note": "A command sequence runs net view, ping, arp, ipconfig, net use, quser and qwinsta; together these are system/network and remote-resource discovery."
+    },
+    {
+      "case": 22,
+      "window_id": "Tier-A-0116",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The logs show PowerShell scheduled-task cmdletization internals, but not enough of the initiating command or task details to determine intent."
+    },
+    {
+      "case": 23,
+      "window_id": "Tier-C-0038",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Explorer launches a named RunWallpaperSetup.cmd from the Startup folder; the filename and parent suggest a wallpaper setup routine."
+    },
+    {
+      "case": 24,
+      "window_id": "Tier-B-0272",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Splunk and standard Windows processes access one another during routine monitoring activity."
+    },
+    {
+      "case": 25,
+      "window_id": "Tier-C-0039",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell starts from Explorer without suspicious arguments or follow-on behaviour in the shown events."
+    },
+    {
+      "case": 26,
+      "window_id": "Tier-A-0007",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "VBoxService.exe process-access events are incomplete and do not show enough target/access context."
+    },
+    {
+      "case": 27,
+      "window_id": "Tier-A-0098",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Firefox downloads Advanced_Port_Scanner.exe, a dual-use scanning tool; download alone does not prove malicious execution."
+    },
+    {
+      "case": 28,
+      "window_id": "Tier-A-0122",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1059.001"
+      ],
+      "other_techniques": "",
+      "note": "PowerShell runs installer scripts with ExecutionPolicy Bypass and hidden/noninteractive settings from suspicious fake-app paths."
+    },
+    {
+      "case": 29,
+      "window_id": "Tier-B-0248",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1018"
+      ],
+      "other_techniques": "",
+      "note": "query.exe enumerates terminal-server processes and sessions on a remote host named VICTIM_PC."
+    },
+    {
+      "case": 30,
+      "window_id": "Tier-C-0148",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "regedit changes the NoControlPanel policy value; this could be an administrator policy change or a restriction imposed by an attacker."
+    },
+    {
+      "case": 31,
+      "window_id": "Tier-C-0104",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Several failed logons for a nonstandard account are suspicious, but the short window does not establish password guessing."
+    },
+    {
+      "case": 32,
+      "window_id": "Tier-A-0020",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "VBoxService.exe process-access events do not expose enough target details to identify the accessed process or intent."
+    },
+    {
+      "case": 33,
+      "window_id": "Tier-A-0012",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The PowerShell script appears to load/export module functions and contains standard module boilerplate, with no clear malicious action."
+    },
+    {
+      "case": 34,
+      "window_id": "Tier-B-0145",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell creates a WmiMgmt.msc file in an oddly spaced Windows path; the single event lacks enough context."
+    },
+    {
+      "case": 35,
+      "window_id": "Tier-B-0178",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Splunk Universal Forwarder communicates with its management endpoint and stores collected event logs."
+    },
+    {
+      "case": 36,
+      "window_id": "Tier-B-0269",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "macOS removes the LoginHook preference; this may be legitimate cleanup or removal of a persistence mechanism, but context is missing."
+    },
+    {
+      "case": 37,
+      "window_id": "Tier-A-0006",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "svchost.exe process-access and SRU activity are not sufficiently specific to establish an attack."
+    },
+    {
+      "case": 38,
+      "window_id": "Tier-C-0163",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell connects to multiple hosts on AD Web Services port 9389; this may be legitimate domain querying or discovery."
+    },
+    {
+      "case": 39,
+      "window_id": "Tier-A-0041",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "svchost.exe process-access and permitted network activity are too generic without target and connection context."
+    },
+    {
+      "case": 40,
+      "window_id": "Tier-B-0207",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The script prepares and copies PsExec.exe into C:\\PSTools; PsExec is dual-use and the shown setup alone does not prove malicious use."
+    },
+    {
+      "case": 41,
+      "window_id": "Tier-B-0345",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The flow records show many connections between two internal hosts on varying ports, but no clear scan or malicious payload is established."
+    },
+    {
+      "case": 42,
+      "window_id": "Tier-A-0113",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell scheduled-task cmdletization internals are visible, but the actual task name/action and initiating command are not clear."
+    },
+    {
+      "case": 43,
+      "window_id": "Tier-C-0109",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "A small number of failed logons for an account are suspicious but insufficient to confirm brute force."
+    },
+    {
+      "case": 44,
+      "window_id": "Tier-C-0035",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The registry activity concerns standard Microsoft Windows Update Orchestrator scheduled tasks."
+    },
+    {
+      "case": 45,
+      "window_id": "Tier-C-0027",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "TaskCache entries include task names associated with scheduled-task testing, but the registry events alone do not show the task action or intent."
+    },
+    {
+      "case": 46,
+      "window_id": "Tier-A-0087",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1059.004",
+        "T1027"
+      ],
+      "other_techniques": "",
+      "note": "A shell decodes a base64-encoded file, makes it executable and runs it; this is encoded script execution."
+    },
+    {
+      "case": 47,
+      "window_id": "Tier-A-0004",
+      "judgement": "Attack activity",
+      "techniques": [],
+      "other_techniques": "T1070.001 Clear Windows Event Logs",
+      "note": "Windows event logs, including PowerShell logs, are explicitly cleared; ATT&CK T1070.001 (Clear Windows Event Logs) is relevant."
+    },
+    {
+      "case": 48,
+      "window_id": "Tier-A-0099",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1053.005"
+      ],
+      "other_techniques": "",
+      "note": "Scheduled-task registry entries include a task named spawn, consistent with scheduled-task persistence."
+    },
+    {
+      "case": 49,
+      "window_id": "Tier-A-0037",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "VBoxService.exe process-access events are incomplete and do not identify the target or access rights."
+    },
+    {
+      "case": 50,
+      "window_id": "Tier-A-0121",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell applies an AppLocker XML policy; this can be legitimate policy administration, and the short trace does not show malicious intent."
+    },
+    {
+      "case": 51,
+      "window_id": "Tier-A-0003",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The events are generated by the auoms Linux monitoring process and appear to be routine telemetry."
+    },
+    {
+      "case": 52,
+      "window_id": "Tier-C-0046",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "WUDFHost.exe updates the friendly name of a connected USB storage device in the device registry."
+    },
+    {
+      "case": 53,
+      "window_id": "Tier-B-0371",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The flow records show many connections on varying ports between internal hosts without enough context to confirm scanning."
+    },
+    {
+      "case": 54,
+      "window_id": "Tier-B-0244",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Splunk's Windows event-log input process handles its own collected log files as part of log ingestion."
+    },
+    {
+      "case": 55,
+      "window_id": "Tier-C-0030",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1053.005"
+      ],
+      "other_techniques": "",
+      "note": "TaskCache entries explicitly reference T1053_005_WMI, OnLogon/OnStartup-style scheduled-task activity."
+    },
+    {
+      "case": 56,
+      "window_id": "Tier-A-0101",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1053.005"
+      ],
+      "other_techniques": "",
+      "note": "reg.exe deletes the security descriptor for a scheduled-task registry entry, with rundll32.exe as parent; this is suspicious task manipulation."
+    },
+    {
+      "case": 57,
+      "window_id": "Tier-B-0188",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1018",
+        "T1482"
+      ],
+      "other_techniques": "",
+      "note": "Get-NetComputer -Unconstrained is a domain-enumeration command used to discover computers with unconstrained delegation."
+    },
+    {
+      "case": 58,
+      "window_id": "Tier-A-0109",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The events are PowerShell scheduled-task cmdletization boilerplate without the decisive initiating command."
+    },
+    {
+      "case": 59,
+      "window_id": "Tier-A-0103",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1053.005"
+      ],
+      "other_techniques": "",
+      "note": "reg.exe deletes the security descriptor for an AtomicTask scheduled-task registry entry."
+    },
+    {
+      "case": 60,
+      "window_id": "Tier-A-0149",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Only PowerShell script-block event headers are present; script content is not included."
+    },
+    {
+      "case": 61,
+      "window_id": "Tier-A-0066",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "File-object access events are shown without the object name or access mask, so the accessed data and intent cannot be determined."
+    },
+    {
+      "case": 62,
+      "window_id": "Tier-A-0070",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The loaded AWS NVMe and ENA drivers are signed by their expected vendor; Splunk/Npcap components also appear in the driver list."
+    },
+    {
+      "case": 63,
+      "window_id": "Tier-B-0215",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Sysmon configuration is reloaded and the service starts under an Ansible configuration path, consistent with system administration."
+    },
+    {
+      "case": 64,
+      "window_id": "Tier-C-0126",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Anonymous logon and a failed Administrator logon appear, but the small number of events is insufficient to infer an attack."
+    },
+    {
+      "case": 65,
+      "window_id": "Tier-C-0117",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The events show ordinary domain computer-account and SYSTEM logons."
+    },
+    {
+      "case": 66,
+      "window_id": "Tier-C-0170",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell connects to several hosts on AD Web Services port 9389; this can be normal domain activity or discovery."
+    },
+    {
+      "case": 67,
+      "window_id": "Tier-B-0310",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The flow logs show many internal connections on varying ports but do not establish their purpose."
+    },
+    {
+      "case": 68,
+      "window_id": "Tier-B-0038",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The events show Windows service networking, prefetch and registry activity; no clear malicious command or outcome is present."
+    },
+    {
+      "case": 69,
+      "window_id": "Tier-B-0126",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "A DNS event from an unknown process lacks the queried domain and process identity needed to judge it."
+    },
+    {
+      "case": 70,
+      "window_id": "Tier-C-0168",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell connects to multiple hosts on AD Web Services port 9389; intent is not clear from network events alone."
+    },
+    {
+      "case": 71,
+      "window_id": "Tier-A-0094",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Splunk forwarder writes temporary checkpoint files in its own journald input directory."
+    },
+    {
+      "case": 72,
+      "window_id": "Tier-A-0067",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1014",
+        "T1574"
+      ],
+      "other_techniques": "",
+      "note": "A rootkit loader copies hidden library/script and credential-related files into /usr/lib/libseconf; this suggests rootkit or execution-flow hijacking activity."
+    },
+    {
+      "case": 73,
+      "window_id": "Tier-C-0079",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "services.exe writes MuiCache entries for standard Windows driver resources."
+    },
+    {
+      "case": 74,
+      "window_id": "Tier-C-0072",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "WmiPrvSE.exe updates WMI driver MOF resource registry entries, consistent with normal WMI operation."
+    },
+    {
+      "case": 75,
+      "window_id": "Tier-C-0026",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1053.005"
+      ],
+      "other_techniques": "",
+      "note": "TaskCache contains Atomic Red Team-style task names including T1053_005_OnLogon, OnStartup and spawn."
+    },
+    {
+      "case": 76,
+      "window_id": "Tier-A-0117",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell scheduled-task cmdletization internals do not show the actual task action or purpose."
+    },
+    {
+      "case": 77,
+      "window_id": "Tier-C-0080",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "services.exe writes MuiCache entries for standard Windows network drivers."
+    },
+    {
+      "case": 78,
+      "window_id": "Tier-B-0118",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "kmod list simply lists loaded Linux kernel modules."
+    },
+    {
+      "case": 79,
+      "window_id": "Tier-A-0136",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1087.002",
+        "T1069.002",
+        "T1482"
+      ],
+      "other_techniques": "",
+      "note": "SOAPHound is executed with domain credentials and options to dump/cache Active Directory data; this is domain account/group/trust discovery."
+    },
+    {
+      "case": 80,
+      "window_id": "Tier-C-0128",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Anonymous logon and failed Administrator authentication are present, but the short trace does not establish password guessing."
+    },
+    {
+      "case": 81,
+      "window_id": "Tier-C-0131",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Anonymous logon and failed Administrator authentication are present, but the short trace does not establish password guessing."
+    },
+    {
+      "case": 82,
+      "window_id": "Tier-A-0078",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Splunk Universal Forwarder processes event logs and forwards data to its configured collector; this appears to be normal monitoring."
+    },
+    {
+      "case": 83,
+      "window_id": "Tier-A-0086",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1059.004",
+        "T1027"
+      ],
+      "other_techniques": "",
+      "note": "A shell decodes /tmp/encoded.dat, changes permissions and executes the resulting script."
+    },
+    {
+      "case": 84,
+      "window_id": "Tier-A-0073",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1014"
+      ],
+      "other_techniques": "",
+      "note": "The Capcom rootkit driver is loaded from a rootkit project directory and then from the Windows drivers directory."
+    },
+    {
+      "case": 85,
+      "window_id": "Tier-A-0002",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1059.001",
+        "T1027"
+      ],
+      "other_techniques": "",
+      "note": "PowerShell runs hidden, noninteractive, no-profile code with ExecutionPolicy Bypass and an encoded command."
+    },
+    {
+      "case": 86,
+      "window_id": "Tier-C-0105",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The events show SYSTEM/computer-account logons, which are routine in a Windows domain."
+    },
+    {
+      "case": 87,
+      "window_id": "Tier-B-0311",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The flow records show many connections on varying ports between internal hosts without enough context to confirm malicious scanning."
+    },
+    {
+      "case": 88,
+      "window_id": "Tier-C-0116",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The events show expected domain computer-account and SYSTEM logons."
+    },
+    {
+      "case": 89,
+      "window_id": "Tier-B-0164",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The event records contain incomplete/empty fields and do not provide enough evidence to classify the activity."
+    },
+    {
+      "case": 90,
+      "window_id": "Tier-C-0154",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "services.exe changes start values for standard Windows per-user services."
+    },
+    {
+      "case": 91,
+      "window_id": "Tier-C-0120",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "The events show normal domain computer-account and SYSTEM logons."
+    },
+    {
+      "case": 92,
+      "window_id": "Tier-A-0137",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1087.002",
+        "T1069.002",
+        "T1482"
+      ],
+      "other_techniques": "",
+      "note": "SOAPHound runs with domain credentials and performs Active Directory data dumping/caching."
+    },
+    {
+      "case": 93,
+      "window_id": "Tier-B-0047",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Windows Azure Guest Agent and svchost activity appears consistent with routine guest-agent and event-log operations."
+    },
+    {
+      "case": 94,
+      "window_id": "Tier-A-0125",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell script-block event headers are present, but the script text is unavailable."
+    },
+    {
+      "case": 95,
+      "window_id": "Tier-A-0005",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1543.003"
+      ],
+      "other_techniques": "",
+      "note": "A random-named service is installed and rundll32 loads a DLL from a user Temp directory; a downloaded payload creates a named pipe."
+    },
+    {
+      "case": 96,
+      "window_id": "Tier-B-0020",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1059.001",
+        "T1102.002"
+      ],
+      "other_techniques": "",
+      "note": "PowerShell builds randomized data and uses WebClient/task URIs with repeated sleeps, consistent with HTTP-based C2 tasking."
+    },
+    {
+      "case": 97,
+      "window_id": "Tier-A-0024",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "PowerShell collects and exports Windows event logs; this may be diagnostic activity or attacker collection, and intent is not clear."
+    },
+    {
+      "case": 98,
+      "window_id": "Tier-A-0036",
+      "judgement": "Not sure",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "WMI, svchost and VBoxService process-access/pipe activity includes LSASS references, but does not show a clear credential-dumping operation."
+    },
+    {
+      "case": 99,
+      "window_id": "Tier-A-0146",
+      "judgement": "Attack activity",
+      "techniques": [
+        "T1499"
+      ],
+      "other_techniques": "",
+      "note": "Root runs esxcli to enumerate VM processes and forcibly kill each one; this is disruptive denial-of-service behaviour."
+    },
+    {
+      "case": 100,
+      "window_id": "Tier-C-0089",
+      "judgement": "Normal activity",
+      "techniques": [],
+      "other_techniques": "",
+      "note": "Explorer updates the OpenWithProgids registry key for the .sys file extension."
+    }
+  ]
+}
