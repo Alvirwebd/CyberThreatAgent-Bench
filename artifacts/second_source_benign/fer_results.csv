@@ -1,0 +1,15 @@
+source,subset,arm,n_windows,n_false_escalations,fer,ci95_low,ci95_high
+Splunk-Attack-Data,Tier-C eval (control),SIEM (Baseline 0),120,107,0.8917,0.8234,0.9356
+Splunk-Attack-Data,Tier-C eval (control),"Local-Only (Cell 1, gated)",120,20,0.1667,0.1106,0.2435
+Nextron-EVTX-Baseline,all windows,SIEM (Baseline 0),90,87,0.9667,0.9065,0.9886
+Nextron-EVTX-Baseline,all windows,"Local-Only (Cell 1, gated)",90,44,0.4889,0.3882,0.5905
+Nextron-EVTX-Baseline,machine: win10-client,SIEM (Baseline 0),18,18,1.0,0.8241,1.0
+Nextron-EVTX-Baseline,machine: win10-client,"Local-Only (Cell 1, gated)",18,7,0.3889,0.2031,0.6138
+Nextron-EVTX-Baseline,machine: win11-client,SIEM (Baseline 0),18,18,1.0,0.8241,1.0
+Nextron-EVTX-Baseline,machine: win11-client,"Local-Only (Cell 1, gated)",18,8,0.4444,0.2456,0.6628
+Nextron-EVTX-Baseline,machine: win2022-ad,SIEM (Baseline 0),18,16,0.8889,0.672,0.969
+Nextron-EVTX-Baseline,machine: win2022-ad,"Local-Only (Cell 1, gated)",18,8,0.4444,0.2456,0.6628
+Nextron-EVTX-Baseline,machine: win2022-evtx,SIEM (Baseline 0),18,17,0.9444,0.7424,0.9901
+Nextron-EVTX-Baseline,machine: win2022-evtx,"Local-Only (Cell 1, gated)",18,17,0.9444,0.7424,0.9901
+Nextron-EVTX-Baseline,machine: win7-x86,SIEM (Baseline 0),18,18,1.0,0.8241,1.0
+Nextron-EVTX-Baseline,machine: win7-x86,"Local-Only (Cell 1, gated)",18,4,0.2222,0.09,0.4521

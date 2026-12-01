@@ -75,6 +75,39 @@ N_T4C = int(t4[t4.slice == COMB].n_campaigns.iloc[0])
 SIEM_FULL = siem[siem.Subset == "Full_715_Corpus"].iloc[0]
 N_CACHE = int(cache_manifest["total_entries"])
 
+# Second benign source (supplementary robustness check) -- numbers formatted
+# from artifacts/second_source_benign/fer_results.csv when present.
+SS_BULLET = ""
+_ss_path = ART / "second_source_benign" / "fer_results.csv"
+if _ss_path.exists():
+    _ss = pd.read_csv(_ss_path)
+
+    def _ssrow(subset, arm_prefix):
+        d = _ss[(_ss.source == "Nextron-EVTX-Baseline") & (_ss.subset == subset)
+                & (_ss.arm.str.startswith(arm_prefix))]
+        return d.iloc[0]
+
+    _ss_siem = _ssrow("all windows", "SIEM")
+    _ss_local = _ssrow("all windows", "Local-Only")
+    _ss_mach = _ss[(_ss.source == "Nextron-EVTX-Baseline")
+                   & (_ss.subset.str.startswith("machine:"))
+                   & (_ss.arm.str.startswith("Local-Only"))]
+    SS_BULLET = (
+        f"\n- **Second benign source (robustness check):** {int(_ss_local.n_windows)} benign windows built from "
+        "Nextron Systems' `evtx-baseline` (release v0.8.5, Apache-2.0; clean Windows installs with Sysmon and a full "
+        "audit policy — the good-log baseline used by SigmaHQ's own CI), constructed with the same Tier-C segmentation "
+        "and benign-filter rules and kept as a separate supplementary artifact set "
+        "(`artifacts/second_source_benign/`); the published corpus is unchanged. Scoring the two no-LLM arms with the "
+        "published gate unrefitted — the same code path reproduces the published Splunk Tier-C eval FERs exactly "
+        f"(SIEM {pc(SIEM_R.benign_fer)}, Local-Only {pc(LOCAL_R.benign_fer)}) — gives SIEM FER = {pc(_ss_siem.fer)} "
+        f"({int(_ss_siem.n_false_escalations)}/{int(_ss_siem.n_windows)}) and gated Local-Only FER = "
+        f"{pc(_ss_local.fer)} ({int(_ss_local.n_false_escalations)}/{int(_ss_local.n_windows)}) on the second source. "
+        "The arm ordering replicates and the gate still roughly halves false escalations, but the absolute gated FER "
+        f"does not transfer across backgrounds (per-machine gated FER {pc(_ss_mach.fer.min())}–{pc(_ss_mach.fer.max())}), "
+        "so the headline FER remains a Splunk-background measurement and gate calibration should be refitted per "
+        "background. The Nextron activity is scripted install-time goodware on fresh installs, not real-employee traffic."
+    )
+
 README = f"""# CyberThreatAgent-Bench
 
 ## {SPINE}
@@ -242,7 +275,7 @@ All corpora are redistributed only as derived, windowed evaluation artifacts con
 ## 3. Threats to Validity
 
 ### Construct validity
-- Tier-C benign windows come from Splunk host background sessions — real benign activity, but from emulation-range hosts, and all {int(LOCAL_R.n_benign)} eval benign windows are Splunk-sourced; benign FER is therefore a Splunk-background measurement, stated transparently in Table T7 and Figure F6.
+- Tier-C benign windows come from Splunk host background sessions — real benign activity, but from emulation-range hosts, and all {int(LOCAL_R.n_benign)} eval benign windows are Splunk-sourced; benign FER is therefore a Splunk-background measurement, stated transparently in Table T7 and Figure F6.{SS_BULLET}
 - "Analyst pages" are operationalised as escalated benign windows; no live human Tier-1 analyst timing trial was run. Ground truth comes from authoritative execution harnesses plus the 2,375-rule SigmaHQ/ESCU SIEM benchmark.
 - **ATT&CK version pinning:** the benchmark pins ATT&CK Enterprise 16.1 as its reference version — the bundled 16.1 STIX snapshot defines the mappers' label space, the closed-support chance floors, and the STIX M1xxx mitigation gold. Upstream Splunk ESCU / Attack Data annotations track the then-current ATT&CK release, so 13 Splunk windows carry gold technique IDs that postdate the pin: T1685 or T1685.001 in nine windows (T1685 was created in ATT&CK v19 by merging T1562.001, Disable or Modify Tools, under the Defense Impairment tactic), T1688 in two, and T1673 and T1176.001 in one each. Four are Splunk Tier-B windows whose sole gold technique is outside the 16.1 label space and unreachable for every mapper; they are scored as misses for all five mappers, exactly as published, so no reported score changes under the pin (ceiling effect ≤1.3 points on the Splunk Tier-B domain, shared equally by all arms). Labels are disclosed, not rewritten, to preserve provenance.
 - **Author spot-check of labels (post-hoc, n = 30):** the author independently re-inspected a stratified random sample of 30 eval windows (seed 20261201; 12 Tier-A, 8 Tier-B, 10 Tier-C) against their dataset labels. 10 labels were confirmed consistent with the window's visible events, 5 were judged inconsistent, and 15 were undecidable from the window alone (most often truncated event fields, or technique evidence plausibly outside the sampled window); agreement on the decidable subset was 66.7% (10/15). Disagreements concentrated in Tier-A technique labels (3 of 12 judged inconsistent); no Tier-C benign window was judged mislabelled at window level (5 confirmed, 5 undecidable), which bounds — but does not eliminate — label noise in the FER measurements. This is reported as a limitation, not as human verification of the corpus. Full judgements: `artifacts/spotcheck/author_spotcheck_answers.json`. An incident-level re-check of the 20 windows judged inconsistent or undecidable, against the full event set of each window's host incident (`artifacts/spotcheck/incident_level_check.csv`), supports 5 of them from evidence elsewhere in the same host incident (window-truncation artefacts, including 2 of the 5 judged inconsistent), leaves 5 unsupported even at incident level (label-error candidates), and leaves 10 undecidable. Two of the five undecidable Tier-C windows sit in host incidents whose full event sets show password-spraying patterns (bursts of failed logons across many usernames, drawn from a brute-force capture), suggesting that some attack traffic may be labelled benign; that would make the reported FER conservative (overstated) rather than understated, but it qualifies the claim that benign labels are noise-free. The sample also contains the technique label T1685, which has no entry in the ATT&CK 16.1 snapshot bundled with the benchmark — an upstream annotation against a newer ATT&CK release (see the version-pinning note above). A second, non-author annotator then judged a blinded sample of 100 eval windows (seed 20261202; 40 Tier-A, 27 Tier-B, 33 Tier-C, including the author's 30, shuffled and unmarked), seeing only the events — no labels, tiers, or sources. The annotator abstained on 42 of 100, close to the author's own undecidable rate (15/30), indicating many windows lack enough visible evidence to decide at window level. On the 58 decided windows, binary (attack vs normal) agreement with the dataset labels was 70.7% (41/58), Cohen's kappa = 0.43; on the 23 windows where annotator and dataset both judged attack, technique identification reached 36.5% recall and 60.5% precision against the dataset technique lists. This is convergent evidence about window-level verifiability, not validation of the labels. Full judgements: `artifacts/spotcheck/annotator_b_answers.json`.
