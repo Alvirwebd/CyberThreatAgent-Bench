@@ -1,0 +1,12 @@
+subset,arm,n,correct,accuracy,broke_vs_local,fixed_vs_local,fer_or_recall,mean_tokens
+malicious_gate_escalated,local_only,67,67,1.0000,,,1.0000,0.0
+malicious_gate_escalated,cascade_gemini,67,58,0.8657,9,0,0.8657,1590.3
+malicious_gate_escalated,cascade_qwen,67,59,0.8806,8,0,0.8806,1637.9
+benign_gate_passed,local_only,20,0,0.0000,,,1.0000,0.0
+benign_gate_passed,cascade_gemini,20,1,0.0500,,,0.9500,521.1
+benign_gate_passed,cascade_qwen,20,2,0.1000,,,0.9000,532.8
+benign_gate_passed,siem_baseline,20,2,0.1000,,,0.9000,0.0
+benign_gate_blocked,local_only,100,100,1.0000,,,0.0000,0.0
+benign_gate_blocked,cascade_gemini,100,98,0.9800,,,0.0200,42.4
+benign_gate_blocked,cascade_qwen,100,99,0.9900,,,0.0100,43.6
+benign_gate_blocked,siem_baseline,100,11,0.1100,,,0.8900,0.0

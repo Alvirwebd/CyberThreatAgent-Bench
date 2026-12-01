@@ -1,0 +1,5 @@
+domain,n,top1_exact,ci95_low,ci95_high,label_coverage,top1_on_covered,n_covered
+Calib Tier-B (LOCO validation),73,0.0548,,,,,
+OTRF Tier-B (Single-Tech),65,0.0,0.0,0.0,0.5231,0.0,34
+Splunk Tier-B (Single-Tech),262,0.0,0.0,0.0,0.2481,0.0,65
+Pooled Tier-B (eval),327,0.0,,,0.3028,,
