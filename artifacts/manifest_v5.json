@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-12-01T06:12:12Z",
+  "created_utc": "2026-12-01T06:54:26Z",
   "inputs": {
     "attack": {
       "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-16.1.json",
@@ -181,6 +181,7 @@
     "siem_baseline_eval.csv": "2e2e11d5758b4f41d8d347b52054fafcb515e4a21cd99e561adbad3bca5e74f1",
     "sigma_benchmark_2530.csv": "be0bc126c761e1ca87462849c98d45ea807c6bfc883886db5b407d9d2f6694e5",
     "smoke_tests.csv": "9fe9ce6211c1c4f405c29974d041a0b90510e7e5ef08958edfa72b2435a48c23",
+    "spotcheck/author_spotcheck_answers.json": "3d8ef1cb3061ddc2ceaafa1d15ae568c6377646d8fcfa97724e28b9aebc7694c",
     "stage2_ioc_eval.csv": "dfe7fb8fae2181359b1404a8691d73c151762be70f011964d4d480c74a3b29f9",
     "stage3_alpha_sweep.csv": "9bb3cfec8e38e93c04bf3dc1b9131d07f4a243b5826d78487536a6544659a4e3",
     "stage3_predictions.csv": "0557755bbc6e78d53cdababe2f9410490d296d0c8c6ea668b14e37a1e9ed17d8",

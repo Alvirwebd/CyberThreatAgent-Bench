@@ -1,0 +1,348 @@
+{
+  "tool": "cyberthreatagent-bench author spot-check",
+  "cases": [
+    {
+      "case": 1,
+      "window_id": "Tier-A-0002",
+      "corpus": "OTRF-Security-Datasets",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1190",
+        "T1203"
+      ],
+      "judgement": "not_sure",
+      "note": "Hidden PowerShell execution, execution-policy bypass, and Base64 encoding are suspicious, but the events do not establish exploitation of a public-facing application or a client application."
+    },
+    {
+      "case": 2,
+      "window_id": "Tier-A-0007",
+      "corpus": "OTRF-Security-Datasets",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1003.001",
+        "T1033",
+        "T1041",
+        "T1055.002",
+        "T1057",
+        "T1082",
+        "T1204.002",
+        "T1543.003",
+        "T1587.001",
+        "T1608.001"
+      ],
+      "judgement": "not_sure",
+      "note": "The events show repeated process-access activity by VBoxService.exe, but the target-process details are truncated. The listed techniques cannot be confirmed from the available records."
+    },
+    {
+      "case": 3,
+      "window_id": "Tier-A-0018",
+      "corpus": "OTRF-Security-Datasets",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1003.001",
+        "T1033",
+        "T1041",
+        "T1082",
+        "T1105",
+        "T1204.002",
+        "T1587.001",
+        "T1608.001"
+      ],
+      "judgement": "label_looks_wrong",
+      "note": "The PowerShell activity collects and exports Windows event logs. The visible events do not support the listed credential-dumping, discovery, exfiltration, or resource-development techniques."
+    },
+    {
+      "case": 4,
+      "window_id": "Tier-A-0041",
+      "corpus": "OTRF-Security-Datasets",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1059.001",
+        "T1003.001",
+        "T1021.002",
+        "T1053.005",
+        "T1082",
+        "T1105",
+        "T1547.001"
+      ],
+      "judgement": "not_sure",
+      "note": "The records show process-access and network activity involving Windows Azure Guest Agent, but key process details are incomplete. The listed techniques are not established."
+    },
+    {
+      "case": 5,
+      "window_id": "Tier-A-0070",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1014",
+        "T1068",
+        "T1543.003"
+      ],
+      "judgement": "label_looks_wrong",
+      "note": "The visible driver-load events involve AWSNVMe.sys, ena.sys, and npf.sys. They do not show a rootkit, privilege escalation, or malicious service installation."
+    },
+    {
+      "case": 6,
+      "window_id": "Tier-A-0086",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1027",
+        "T1059.004"
+      ],
+      "judgement": "label_looks_right",
+      "note": "The Linux commands Base64-decode a file, make the resulting shell script executable, and run it. This supports encoded/obfuscated content and Unix shell execution, although the Atomic Red Team payload itself appears benign."
+    },
+    {
+      "case": 7,
+      "window_id": "Tier-A-0098",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1046",
+        "T1135"
+      ],
+      "judgement": "not_sure",
+      "note": "Advanced Port Scanner and Advanced IP Scanner are downloaded and executed, but the events do not show scan results or network-share discovery."
+    },
+    {
+      "case": 8,
+      "window_id": "Tier-A-0099",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1053.005",
+        "T1685"
+      ],
+      "judgement": "not_sure",
+      "note": "The registry changes are under the TaskCache tree and suggest scheduled-task activity. The visible records do not establish that a security tool was disabled or modified."
+    },
+    {
+      "case": 9,
+      "window_id": "Tier-A-0101",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1053.005",
+        "T1685"
+      ],
+      "judgement": "not_sure",
+      "note": "The event deletes an SD value under a TaskCache path, which may relate to scheduled-task configuration. It does not establish security-tool tampering."
+    },
+    {
+      "case": 10,
+      "window_id": "Tier-A-0102",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1053.005",
+        "T1685"
+      ],
+      "judgement": "label_looks_wrong",
+      "note": "The TaskCache changes refer to standard Windows tasks such as UpdateOrchestrator and SoftwareProtectionPlatform. The visible events do not establish malicious task persistence or security-tool modification."
+    },
+    {
+      "case": 11,
+      "window_id": "Tier-A-0113",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1053.005",
+        "T1059.001"
+      ],
+      "judgement": "label_looks_right",
+      "note": "The PowerShell activity includes Start-ScheduledTask, supporting PowerShell execution and scheduled-task activity."
+    },
+    {
+      "case": 12,
+      "window_id": "Tier-A-0121",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-A",
+      "dataset_label_techniques": [
+        "T1059.001",
+        "T1685"
+      ],
+      "judgement": "not_sure",
+      "note": "PowerShell imports the AppLocker module and applies an XML policy. This shows policy modification, but the policy contents are unavailable, so security-tool disabling or modification cannot be confirmed."
+    },
+    {
+      "case": 13,
+      "window_id": "Tier-B-0038",
+      "corpus": "OTRF-Security-Datasets",
+      "dataset_label_tier": "Tier-B",
+      "dataset_label_techniques": [
+        "T1003.006"
+      ],
+      "judgement": "label_looks_wrong",
+      "note": "The visible events include raw disk access and other system activity, but they do not show Active Directory replication abuse required for DCSync."
+    },
+    {
+      "case": 14,
+      "window_id": "Tier-B-0050",
+      "corpus": "OTRF-Security-Datasets",
+      "dataset_label_tier": "Tier-B",
+      "dataset_label_techniques": [
+        "T1021.002"
+      ],
+      "judgement": "not_sure",
+      "note": "The repeated process-access events do not clearly show SMB connections or access to administrative shares, so remote-services activity cannot be confirmed."
+    },
+    {
+      "case": 15,
+      "window_id": "Tier-B-0116",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-B",
+      "dataset_label_techniques": [
+        "T1036.010",
+        "T1078.003"
+      ],
+      "judgement": "not_sure",
+      "note": "A Security Event 4781 shows the Administrator account being renamed to strt. This could be legitimate account administration; the event alone does not establish account-name masquerading or malicious use."
+    },
+    {
+      "case": 16,
+      "window_id": "Tier-B-0164",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-B",
+      "dataset_label_techniques": [
+        "T1003.006"
+      ],
+      "judgement": "not_sure",
+      "note": "The available event strings are incomplete XML fragments and do not provide enough information to verify DCSync activity."
+    },
+    {
+      "case": 17,
+      "window_id": "Tier-B-0177",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-B",
+      "dataset_label_techniques": [
+        "T1018"
+      ],
+      "judgement": "label_looks_wrong",
+      "note": "The processes and file paths are associated with Splunk monitoring and forwarding components. The visible events do not show discovery of remote systems."
+    },
+    {
+      "case": 18,
+      "window_id": "Tier-B-0188",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-B",
+      "dataset_label_techniques": [
+        "T1018"
+      ],
+      "judgement": "label_looks_right",
+      "note": "The PowerShell commands query Active Directory computer accounts, including unconstrained-delegation and trusted-to-authenticate properties. This supports computer discovery."
+    },
+    {
+      "case": 19,
+      "window_id": "Tier-B-0287",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-B",
+      "dataset_label_techniques": [
+        "T1046"
+      ],
+      "judgement": "label_looks_right",
+      "note": "The VPC flow records show many connections from one host to another across varied destination ports, which is consistent with network service/port scanning."
+    },
+    {
+      "case": 20,
+      "window_id": "Tier-B-0371",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-B",
+      "dataset_label_techniques": [
+        "T1046"
+      ],
+      "judgement": "label_looks_right",
+      "note": "The VPC flow records show many connections from one host to another across varied destination ports, which is consistent with network service/port scanning."
+    },
+    {
+      "case": 21,
+      "window_id": "Tier-C-0066",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "not_sure",
+      "note": "The image-loading event references client32.exe in a user-profile/AppData location, which is unusual, but the available event does not establish malicious activity."
+    },
+    {
+      "case": 22,
+      "window_id": "Tier-C-0082",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "label_looks_right",
+      "note": "The events show services.exe writing MuiCache entries for Windows driver files, which is consistent with routine Windows activity."
+    },
+    {
+      "case": 23,
+      "window_id": "Tier-C-0083",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "label_looks_right",
+      "note": "The events show services.exe writing MuiCache entries for Windows driver files, which is consistent with routine Windows activity."
+    },
+    {
+      "case": 24,
+      "window_id": "Tier-C-0098",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "not_sure",
+      "note": "The window contains successful and failed logons, but source IP, logon type, and surrounding context are missing. The activity cannot be confidently classified."
+    },
+    {
+      "case": 25,
+      "window_id": "Tier-C-0105",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "label_looks_right",
+      "note": "The repeated successful logons use the computer account WIN-DC-MVELAZCO$ with SYSTEM context, which is consistent with routine machine-account authentication."
+    },
+    {
+      "case": 26,
+      "window_id": "Tier-C-0109",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "not_sure",
+      "note": "Five failed logons target different usernames in rapid succession, which could indicate account guessing or password spraying. Source IP and logon details are missing, so this is not conclusive."
+    },
+    {
+      "case": 27,
+      "window_id": "Tier-C-0117",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "label_looks_right",
+      "note": "The successful logons use several domain computer accounts ending in $, consistent with routine domain machine-account authentication."
+    },
+    {
+      "case": 28,
+      "window_id": "Tier-C-0126",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "not_sure",
+      "note": "An anonymous logon is followed by a failed Administrator logon. This could reflect normal anonymous SMB interaction or probing; the available records are insufficient to decide."
+    },
+    {
+      "case": 29,
+      "window_id": "Tier-C-0128",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "not_sure",
+      "note": "An anonymous logon is followed by a failed Administrator logon. This could reflect normal anonymous SMB interaction or probing; the available records are insufficient to decide."
+    },
+    {
+      "case": 30,
+      "window_id": "Tier-C-0170",
+      "corpus": "Splunk-Attack-Data",
+      "dataset_label_tier": "Tier-C",
+      "dataset_label_techniques": [],
+      "judgement": "label_looks_right",
+      "note": "PowerShell connects to internal hosts on TCP port 9389, commonly used by Active Directory Web Services. The visible events are consistent with ordinary AD communication and show no clear malicious technique."
+    }
+  ]
+}
