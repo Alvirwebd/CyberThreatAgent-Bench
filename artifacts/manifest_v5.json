@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-12-01T13:32:49Z",
+  "created_utc": "2026-12-01T14:06:57Z",
   "inputs": {
     "attack": {
       "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-16.1.json",
@@ -100,6 +100,7 @@
     "datasheet.json": "59a72ecf048857a8c0aac254a966cbdbdeafda54cf1443bda4d9c1d380ea6a47",
     "domain_shift_t3.csv": "6cbda2988d9efbb595020564647c127913ef0bf97b584be1226e82bf501cda54",
     "errors_stage3.csv": "69296cb9d1a5f090352d4a447989104f6cf6a262a0e3b2846e0c7a2d6b4d8928",
+    "escalation_subset_analysis.csv": "a29d1ae4cd98557c3cc3120a1991bb31976ce88fa89b2904fda1db2c72a91169",
     "external/benign_sequences_real_120.csv": "efaa7699d7ffbb07b72ccd8f719a5108d837f34ec9895139dcc9f1e2192dba2f",
     "external_telemetry_eval.csv": "f4af6b0a7d7a869b744dabd1b45847f4a7397ce743c79ecff3063852fceed35b",
     "external_validation.csv": "1ef72fe6d5ee6b3edff94b3731b1b9f9743d3a19b83010ef661c55d81a385168",
@@ -193,6 +194,7 @@
     "stage8_chain_risk.csv": "82756395473129a0d138748c8cc16b9bc7964d1227bd84da8aef42ab66871e3d",
     "stage8_risk.csv": "7db89c2d2eda82de9d3b4088a38d88e7f40298415740c6e824bbf80d131106c9",
     "stage8_risk_ablation.csv": "a67c2d74d8ad3946cb40d63d521e827d173aaecbee25243d2f103829c24db2b9",
+    "telemetry_native_baseline.csv": "60c42337823a80308f94b7fcab4a0f070822e58d71e99c432069c59ffc8fd552",
     "test_200_fold0.csv": "832cfd100e2f2286b8a21d198ff63b228c6c919db3c81c0bca5f4f792ca2a4a2",
     "tram_wilson_ci.csv": "fe849cfe537e7e1cdf7aeceb06366c1475a0e277d916e2cdb813cae1502b2fb4"
   },
