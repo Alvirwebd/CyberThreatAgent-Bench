@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-12-01T02:50:37Z",
+  "created_utc": "2026-12-01T06:12:12Z",
   "inputs": {
     "attack": {
       "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-16.1.json",

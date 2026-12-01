@@ -168,6 +168,8 @@ Every LLM response behind the real-telemetry grid is replayable from the SHA-256
 
 See [`docs/DATA_AVAILABILITY_ETHICS_AND_VALIDITY.md`](docs/DATA_AVAILABILITY_ETHICS_AND_VALIDITY.md) for the per-corpus license audit (OTRF MIT; Splunk Apache-2.0; MITRE TRAM / ATT&CK STIX 16.1 Apache-2.0 / MITRE Terms; SigmaHQ DRL 1.1), the telemetry sanitisation procedure (lab/emulation provenance, hostname/username anonymisation, 0 real PII), threats to construct / internal / external validity, and the reproducibility cache ledger. Claims and validity discussion: [`docs/RESEARCH_CLAIMS_AND_VALIDITY.md`](docs/RESEARCH_CLAIMS_AND_VALIDITY.md).
 
+**Frozen deposit:** Shahriar, A. (2026). CyberThreatAgent-Bench: Real-Telemetry Evaluation Artifacts for 'Escalate or Decide' (Computers & Security submission) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24706186 — the frozen snapshot of this repository's evaluation artifacts; this GitHub repository remains the living version.
+
 ## Citation
 
 ```bibtex
@@ -261,6 +263,7 @@ All corpora are redistributed only as derived, windowed evaluation artifacts con
   ```
   All tables, figures, and this documentation regenerate deterministically from the frozen CSVs and the deterministic cache replay; no network or API key is required.
 - **Artifact integrity:** `artifacts/manifest_v5.json` records LF-normalised SHA-256 digests for the artifact tree and is verified by the contract test suite.
+- **Frozen deposit (DOI):** Shahriar, A. (2026). CyberThreatAgent-Bench: Real-Telemetry Evaluation Artifacts for 'Escalate or Decide' (Computers & Security submission) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24706186 — the frozen snapshot of this artifact tree; the GitHub repository remains the living version.
 """
 
 (ROOT / "README.md").write_text(README, encoding="utf-8")

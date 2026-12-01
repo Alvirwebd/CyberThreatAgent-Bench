@@ -45,3 +45,4 @@ All corpora are redistributed only as derived, windowed evaluation artifacts con
   ```
   All tables, figures, and this documentation regenerate deterministically from the frozen CSVs and the deterministic cache replay; no network or API key is required.
 - **Artifact integrity:** `artifacts/manifest_v5.json` records LF-normalised SHA-256 digests for the artifact tree and is verified by the contract test suite.
+- **Frozen deposit (DOI):** Shahriar, A. (2026). CyberThreatAgent-Bench: Real-Telemetry Evaluation Artifacts for 'Escalate or Decide' (Computers & Security submission) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24706186 — the frozen snapshot of this artifact tree; the GitHub repository remains the living version.
