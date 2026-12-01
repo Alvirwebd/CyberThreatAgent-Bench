@@ -404,7 +404,7 @@ def test_latex_tabular_column_counts():
     if not latex_dir.exists():
         pytest.skip("artifacts/latex not yet generated")
     for tex in sorted(latex_dir.glob("*.tex")):
-        txt = tex.read_text(encoding="utf-8")
+        txt = _mask_shortstack_breaks(tex.read_text(encoding="utf-8"))
         m = re.search(r"\\begin\{tabular\}\{([^}]+)\}", txt)
         assert m, f"Missing tabular spec in {tex.name}"
         spec = re.sub(r"@\{[^}]*\}", "", m.group(1))
@@ -486,7 +486,70 @@ def test_real_grid_contracts():
 
 
 def _tabular_blocks(tex):
-    return re.findall(r"\\begin\{tabular\}\{([^}]+)\}(.*?)\\end\{tabular\}", tex, re.S)
+    return re.findall(r"\\begin\{tabular\}\{([^}]+)\}(.*?)\\end\{tabular\}",
+                      _mask_shortstack_breaks(tex), re.S)
+
+
+_NON_TYPESET_CMDS = (r"\\(?:label|ref|eqref|pageref|autoref|cref|Cref|cite|citep|citet|"
+                     r"input|include|includegraphics|url|href|bibliography|"
+                     r"bibliographystyle|addbibresource)\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}")
+
+
+def _bare_underscores(src):
+    """Contexts of unescaped underscores outside math mode. Comments,
+    math segments, non-typeset command arguments (\\label, \\input,
+    \\cite, ...) and \\_ escapes are stripped first; any remaining _
+    would be typeset in text mode and crash TeX ('! Missing $')."""
+    lines = []
+    for ln in src.splitlines():
+        out, i = "", 0
+        while i < len(ln):
+            if ln[i] == "%" and (i == 0 or ln[i - 1] != "\\"):
+                break
+            out += ln[i]
+            i += 1
+        lines.append(out)
+    s = "\n".join(lines)
+    s = s.replace("\\$", "\x00")
+    s = re.sub(r"\$\$.*?\$\$", " ", s, flags=re.S)
+    s = re.sub(r"\$[^$]*\$", " ", s)
+    s = re.sub(r"\\\(.*?\\\)", " ", s, flags=re.S)
+    s = re.sub(r"\\\[.*?\\\]", " ", s, flags=re.S)
+    s = re.sub(_NON_TYPESET_CMDS, " ", s)
+    s = s.replace("\\_", "\x01")
+    return [s[max(0, m.start() - 40):m.start() + 15].replace("\n", " ")
+            for m in re.finditer(r"_", s)]
+
+
+def _mask_shortstack_breaks(s):
+    """Replace the \\\\ breaks INSIDE \\shortstack{...} arguments with a
+    placeholder so tabular row splitting only sees real terminators."""
+    out, i = [], 0
+    while True:
+        j = s.find("\\shortstack", i)
+        if j < 0:
+            out.append(s[i:])
+            break
+        k = j + len("\\shortstack")
+        if k < len(s) and s[k] == "[":
+            k = s.index("]", k) + 1
+        if k >= len(s) or s[k] != "{":
+            out.append(s[i:k])
+            i = k
+            continue
+        depth, m = 0, k
+        while m < len(s):
+            if s[m] == "{":
+                depth += 1
+            elif s[m] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            m += 1
+        out.append(s[i:k])
+        out.append(s[k:m + 1].replace("\\\\", "\\ssbreak "))
+        i = m + 1
+    return "".join(out)
 
 
 def _effective_cols(row):
@@ -526,6 +589,20 @@ def test_cs_latex_suite_contracts():
                 eff = _effective_cols(row)
                 assert eff == n_cols, \
                     f"{tex_path.name}: row has {eff} cols, tabular spec has {n_cols}: {s[:80]}"
+
+
+def test_no_unescaped_underscores_outside_math_all_tex():
+    """Every .tex file in the repo (artifacts/latex/**, paper/*.tex):
+    0 unescaped underscores outside math mode. A bare _ in text mode is
+    a fatal TeX error ('! Missing $ inserted') -- this is the check that
+    would have caught the table_a_pilot_grid local_cpu / T_max crash."""
+    tex_files = sorted((ART / "latex").rglob("*.tex")) + \
+        sorted((ROOT / "paper").glob("*.tex"))
+    assert tex_files, "No .tex files found to scan"
+    for tex_path in tex_files:
+        bad = _bare_underscores(tex_path.read_text(encoding="utf-8"))
+        assert bad == [], \
+            f"Unescaped underscore(s) outside math in {tex_path.name}: {bad[:3]}"
 
 
 def test_no_q1_labels_repo_wide():

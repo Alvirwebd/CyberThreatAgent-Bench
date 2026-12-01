@@ -12,7 +12,11 @@ in paper/. Checks, in order:
      characters including spaces.
   4. Zero quartile self-label wording and zero banned filler words in paper/.
   5. ATT&CK is escaped (ATT\\&CK) in all .tex; underscores inside
-     \\texttt{...} are escaped; tabular column counts in \\input tables.
+     \\texttt{...} are escaped; tabular column counts in \\input tables;
+     and NO unescaped underscore appears outside math mode in ANY .tex
+     file in the repo (a bare _ in text mode is a fatal TeX error --
+     this scan would have caught the table_a_pilot_grid local_cpu /
+     T_max crash).
   6. Numeric claims in main.tex match the canonical CSVs/JSONs under
      artifacts/ (values are computed from the data files, never copied
      from the manuscript).
@@ -51,6 +55,71 @@ def check(ok, msg):
 
 def pct(x, nd=1):
     return f"{x * 100:.{nd}f}"
+
+
+_NON_TYPESET_CMDS = (r"\\(?:label|ref|eqref|pageref|autoref|cref|Cref|cite|citep|citet|"
+                     r"input|include|includegraphics|url|href|bibliography|"
+                     r"bibliographystyle|addbibresource)\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}")
+
+
+def bare_underscores(src):
+    """Return contexts of unescaped underscores outside math mode.
+
+    Comments, $...$ / $$...$$ / \\(...\\) / \\[...\\] math segments, the
+    arguments of non-typeset commands (\\label, \\ref, \\cite, \\input,
+    ...), and \\_ escapes are stripped first; any remaining _ would be
+    typeset in text mode and crash TeX with '! Missing $ inserted'."""
+    lines = []
+    for ln in src.splitlines():
+        out, i = "", 0
+        while i < len(ln):
+            if ln[i] == "%" and (i == 0 or ln[i - 1] != "\\"):
+                break
+            out += ln[i]
+            i += 1
+        lines.append(out)
+    s = "\n".join(lines)
+    s = s.replace("\\$", "\x00")
+    s = re.sub(r"\$\$.*?\$\$", " ", s, flags=re.S)
+    s = re.sub(r"\$[^$]*\$", " ", s)
+    s = re.sub(r"\\\(.*?\\\)", " ", s, flags=re.S)
+    s = re.sub(r"\\\[.*?\\\]", " ", s, flags=re.S)
+    s = re.sub(_NON_TYPESET_CMDS, " ", s)
+    s = s.replace("\\_", "\x01")
+    return [s[max(0, m.start() - 40):m.start() + 15].replace("\n", " ")
+            for m in re.finditer(r"_", s)]
+
+
+def mask_shortstack_breaks(s):
+    """Replace the \\\\ line breaks INSIDE \\shortstack{...} arguments
+    with a placeholder so tabular row splitting only sees real row
+    terminators. Handles nested braces (e.g. \\textbf{...})."""
+    out, i = [], 0
+    while True:
+        j = s.find("\\shortstack", i)
+        if j < 0:
+            out.append(s[i:])
+            break
+        k = j + len("\\shortstack")
+        if k < len(s) and s[k] == "[":
+            k = s.index("]", k) + 1
+        if k >= len(s) or s[k] != "{":
+            out.append(s[i:k])
+            i = k
+            continue
+        depth, m = 0, k
+        while m < len(s):
+            if s[m] == "{":
+                depth += 1
+            elif s[m] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            m += 1
+        out.append(s[i:k])
+        out.append(s[k:m + 1].replace("\\\\", "\\ssbreak "))
+        i = m + 1
+    return "".join(out)
 
 
 def main():
@@ -110,9 +179,16 @@ def main():
                if "_" in m.replace("\\_", "")]
         check(not bad, f"{name}: underscores inside \\texttt are escaped"
               + ("" if not bad else f"; bad: {bad[:3]}"))
+    # Unescaped-underscore scan over EVERY .tex file in the repo
+    all_tex = sorted((ROOT / "artifacts" / "latex").rglob("*.tex")) + \
+        sorted(PAPER.glob("*.tex"))
+    for p in all_tex:
+        bad = bare_underscores(p.read_text(encoding="utf-8"))
+        check(not bad, f"{p.relative_to(ROOT)}: 0 unescaped underscores outside math mode"
+              + ("" if not bad else f"; bad: {bad[:3]}"))
     for name, src in table_tex.items():
         for spec, body in re.findall(r"\\begin\{tabular\}\{([^}]*)\}(.*?)\\end\{tabular\}",
-                                     src, re.S):
+                                     mask_shortstack_breaks(src), re.S):
             ncols = len(re.findall(r"[lcr]", re.sub(r"\{[^}]*\}", "", spec)))
             rows = [r for r in body.split("\\\\") if "&" in r]
             bad_rows = [r for r in rows
