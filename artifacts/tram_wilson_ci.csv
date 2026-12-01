@@ -1,0 +1,11 @@
+Domain,Mapper,N,K_successes,Score,Wilson95_Low,Wilson95_High
+TRAM Analyst (n=163),HierarchicalMapper,163,22,0.135,0.0908,0.1959
+TRAM Analyst (n=163),SecBERTHybridMapper,163,5,0.0307,0.0132,0.0698
+TRAM Analyst (n=163),ZeroShotMapper,163,14,0.0859,0.0519,0.139
+TRAM Analyst (n=163),BM25Mapper,163,5,0.0307,0.0132,0.0698
+TRAM Analyst (n=163),DenseRetrieverMapper,163,11,0.0675,0.0381,0.1168
+"TRAM Bootstrap (N=1,500)",HierarchicalMapper,1500,293,0.1953,0.1761,0.2162
+"TRAM Bootstrap (N=1,500)",SecBERTHybridMapper,1500,134,0.0893,0.0759,0.1048
+"TRAM Bootstrap (N=1,500)",ZeroShotMapper,1500,272,0.1813,0.1627,0.2016
+"TRAM Bootstrap (N=1,500)",BM25Mapper,1500,223,0.1487,0.1316,0.1676
+"TRAM Bootstrap (N=1,500)",DenseRetrieverMapper,1500,455,0.3033,0.2806,0.3271

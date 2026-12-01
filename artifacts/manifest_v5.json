@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-12-01T06:54:26Z",
+  "created_utc": "2026-12-01T07:16:50Z",
   "inputs": {
     "attack": {
       "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-16.1.json",
@@ -98,7 +98,7 @@
     "corpus/leakage_probes.json": "ad9ddb504e1ab2f1cb48a0ea3a6124657194ce19359468cb2c4d9a42ef2111dd",
     "dataset_statistics.csv": "158f0b7b5b27ae3fb8acd5ee9d817df7a6c73ca2596eca2d0c9d195fefd7e3ab",
     "datasheet.json": "59a72ecf048857a8c0aac254a966cbdbdeafda54cf1443bda4d9c1d380ea6a47",
-    "domain_shift_t3.csv": "c700fef1169110d5d3d7ca823d8df748317b07c76531b693199053f0d2bd00d1",
+    "domain_shift_t3.csv": "6cbda2988d9efbb595020564647c127913ef0bf97b584be1226e82bf501cda54",
     "errors_stage3.csv": "69296cb9d1a5f090352d4a447989104f6cf6a262a0e3b2846e0c7a2d6b4d8928",
     "external/benign_sequences_real_120.csv": "efaa7699d7ffbb07b72ccd8f719a5108d837f34ec9895139dcc9f1e2192dba2f",
     "external_telemetry_eval.csv": "f4af6b0a7d7a869b744dabd1b45847f4a7397ce743c79ecff3063852fceed35b",
@@ -141,8 +141,8 @@
     "figures/fig_f1_four_stage_architecture.png": "39a77c9c699b0c70394afb9b052f40e1e206a351f119ab4dda1b515666221a3f",
     "figures/fig_f2_real_incident_segmentation_timeline.pdf": "65dc5c1d76bb194f7000a1ff623924fa261cbe46b14e8406c14670e468cb9db6",
     "figures/fig_f2_real_incident_segmentation_timeline.png": "4b2d0a7c6ab7caa9e1b66bc5fe7c700ac3ead65d531db03e21a59c5e959d8505",
-    "figures/fig_f3_domain_shift_with_chance_floors.pdf": "9eeddeae93a155fbad6dee262037132429a4482b2720781303efca2705eaa74e",
-    "figures/fig_f3_domain_shift_with_chance_floors.png": "b645c7f4d39ab70b76d5bac8cbe889135dee978fb05c0f06ca2f97ae818ad959",
+    "figures/fig_f3_domain_shift_with_chance_floors.pdf": "135c38dfafbc02fd6d3c8c2743d11a09ea3dff7ee5df2852d841c2ac2157e465",
+    "figures/fig_f3_domain_shift_with_chance_floors.png": "5d5d64a37277e6d1e23a311c416cb3bf4aee80d44609b6ebead2d2d67125541c",
     "figures/fig_f4_benign_fer_vs_escalation_budget.pdf": "72586cc762b2bfa73393ddb3441c960763b7246d74025e1d464a8bc57fbe9b89",
     "figures/fig_f4_benign_fer_vs_escalation_budget.png": "5514038cc49945fa5f7e6880851f39fafdd092927353409b242934a4ecab4f61",
     "figures/fig_f5_cost_latency_pareto_real.pdf": "e98f0b021f4a75ab004d5962491b0d7a520c76555b5af196e9d6ac6e714bbfd1",
@@ -163,7 +163,7 @@
     "latex/table_scorecard.tex": "5a08270f81be5357a4a993875f568723e39e53656d70c63da98c4d4b0dce3eec",
     "latex/table_summary.tex": "c2ab04afb9ff5c967c0e5b9360a97fd21f289a01cc51f3c926e173d90e5e915f",
     "latex/table_t1_corpus_datasheet.tex": "c12a541f266008a84a01726ed04971f942c4a2ce4de716080ecd3a00086dcf91",
-    "latex/table_t3_domain_shift.tex": "5e2a317e0d5a5e9dd43cf23b80f6f071c5a890c0920ab3e5a0adbcad7ef34cbb",
+    "latex/table_t3_domain_shift.tex": "c0584ead0692aa6361c2e2397de017e0c482b4acecb4e4d1b49c7bf596d3ab87",
     "latex/table_t4_error_propagation.tex": "31d4beebb2ad21df67d15f94a495547a1f598e2a56658de1f52e529c9c0cf242",
     "latex/table_t5_routing_frontier.tex": "190613bcb7cc193e3b09bd8fbb5c50f64a0eebe9176978c7a53dc0f4bed23f10",
     "latex/table_t6_architecture_grid.tex": "74f815bffbfc45898fa100972a7295aad1a04eea140c620ff7b308304725a65b",
@@ -182,6 +182,7 @@
     "sigma_benchmark_2530.csv": "be0bc126c761e1ca87462849c98d45ea807c6bfc883886db5b407d9d2f6694e5",
     "smoke_tests.csv": "9fe9ce6211c1c4f405c29974d041a0b90510e7e5ef08958edfa72b2435a48c23",
     "spotcheck/author_spotcheck_answers.json": "3d8ef1cb3061ddc2ceaafa1d15ae568c6377646d8fcfa97724e28b9aebc7694c",
+    "spotcheck/incident_level_check.csv": "77b5e4e70bb71c1b1d34334efc60c723d2e185409e94343dc94550ff8f328744",
     "stage2_ioc_eval.csv": "dfe7fb8fae2181359b1404a8691d73c151762be70f011964d4d480c74a3b29f9",
     "stage3_alpha_sweep.csv": "9bb3cfec8e38e93c04bf3dc1b9131d07f4a243b5826d78487536a6544659a4e3",
     "stage3_predictions.csv": "0557755bbc6e78d53cdababe2f9410490d296d0c8c6ea668b14e37a1e9ed17d8",
@@ -191,7 +192,8 @@
     "stage8_chain_risk.csv": "82756395473129a0d138748c8cc16b9bc7964d1227bd84da8aef42ab66871e3d",
     "stage8_risk.csv": "7db89c2d2eda82de9d3b4088a38d88e7f40298415740c6e824bbf80d131106c9",
     "stage8_risk_ablation.csv": "a67c2d74d8ad3946cb40d63d521e827d173aaecbee25243d2f103829c24db2b9",
-    "test_200_fold0.csv": "832cfd100e2f2286b8a21d198ff63b228c6c919db3c81c0bca5f4f792ca2a4a2"
+    "test_200_fold0.csv": "832cfd100e2f2286b8a21d198ff63b228c6c919db3c81c0bca5f4f792ca2a4a2",
+    "tram_wilson_ci.csv": "fe849cfe537e7e1cdf7aeceb06366c1475a0e277d916e2cdb813cae1502b2fb4"
   },
   "changes_vs_v4": [
     "N6 stage6: explicit-CVE metric de-tautologised (gold CVE no longer passed as input)",

@@ -107,6 +107,16 @@ def main():
 
     # 2. MITRE TRAM from external_telemetry_eval.csv
     ext_df = pd.read_csv(ART / "external_telemetry_eval.csv")
+    # TRAM per-item outcomes were not retained, so no campaign-clustered
+    # bootstrap is possible for the TRAM rows; their intervals are Wilson
+    # score intervals computed from the aggregate success counts, merged
+    # from the committed analysis file artifacts/tram_wilson_ci.csv.
+    wilson = {}
+    wilson_path = ART / "tram_wilson_ci.csv"
+    if wilson_path.exists():
+        for _, wr in pd.read_csv(wilson_path).iterrows():
+            wilson[(str(wr["Domain"]), str(wr["Mapper"]))] = (
+                float(wr["Wilson95_Low"]), float(wr["Wilson95_High"]))
     for corp_pat, dom_label, k_closed in [("TRAM Analyst", "TRAM Analyst (n=163)", 50), ("TRAM Full Bootstrap", "TRAM Bootstrap (N=1,500)", 50)]:
         sub = ext_df[ext_df["corpus"].str.contains(corp_pat, na=False)]
         for _, r in sub.iterrows():
@@ -114,6 +124,7 @@ def main():
             if m_name not in dict(mappers):
                 continue
             val = float(r["Top1_Exact"])
+            w_lo, w_hi = wilson.get((dom_label, m_name), (np.nan, np.nan))
             rows.append({
                 "Domain": dom_label,
                 "Mapper": m_name,
@@ -123,8 +134,8 @@ def main():
                 "Closed_Chance": round(1 / k_closed, 4),
                 "Metric": "Top1_Exact",
                 "Score": round(val, 4),
-                "CI95_Low": np.nan,
-                "CI95_High": np.nan,
+                "CI95_Low": round(w_lo, 4) if pd.notna(w_lo) else np.nan,
+                "CI95_High": round(w_hi, 4) if pd.notna(w_hi) else np.nan,
                 "Lift_vs_Closed": round(val / (1 / k_closed), 2),
             })
 
